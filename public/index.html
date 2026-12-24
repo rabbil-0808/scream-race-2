@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCREAM RACE 2</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#070b18;color:white;font-family:Arial,sans-serif;background-image:radial-gradient(ellipse at 50% 0,#20265a,transparent 55%)}
+.wrap{max-width:1100px;margin:auto;padding:22px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px}
+.logo span{color:#32dfff}
+.pill{color:#a9b6d8;border:1px solid #313d68;padding:8px 12px;border-radius:20px}
+.hero{display:grid;grid-template-columns:1fr 300px;gap:18px;margin-top:24px}
+.panel{background:#10182d;border:1px solid #28365c;border-radius:18px;padding:20px;box-shadow:0 15px 50px #0005}
+.code{font-size:42px;font-weight:900;letter-spacing:8px;color:#4ce4ff;margin:12px 0}
+.muted{color:#91a0c4}
+.btn{border:0;border-radius:12px;padding:14px 20px;background:linear-gradient(90deg,#00c8ff,#7964ff);color:white;font-weight:800;font-size:15px;margin:6px 6px 0 0}
+.btn.alt{background:#263456}
+.track{height:330px;position:relative;overflow:hidden;border-radius:16px;background:linear-gradient(#111b35,#070d1e);margin-top:16px}
+.road{position:absolute;width:78%;height:210px;left:11%;top:58px;border:36px solid #333c55;border-radius:50%;box-shadow:0 0 0 3px #586481,0 0 25px #00d9ff55;transform:rotate(-9deg)}
+.road:after{content:"";position:absolute;inset:-20px;border:2px dashed #d5e4ff66;border-radius:50%}
+.car{position:absolute;width:35px;height:18px;border-radius:8px 12px 5px 5px;box-shadow:0 0 18px currentColor;transform:rotate(-20deg)}
+.car:after{content:"";position:absolute;left:8px;top:-4px;width:17px;height:7px;background:#dceaff;border-radius:5px}
+.playerlist{display:grid;gap:9px;margin-top:12px}
+.player{display:flex;justify-content:space-between;padding:10px;background:#0b1224;border-radius:10px}
+.stat{font-size:28px;font-weight:900}
+.winners{display:flex;gap:10px;flex-wrap:wrap}
+.winner{flex:1;min-width:120px;text-align:center;padding:18px;border-radius:14px;background:#1a2746}
+.winner b{font-size:24px}
+.hidden{display:none}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.track{height:270px}.road{height:160px;top:55px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+<div class="logo">SCREAM <span>RACE</span> 2</div>
+<div class="pill">NEON CITY • MULTIPLAYER</div>
+</div>
+<div class="hero">
+<section class="panel">
+<div class="muted">КОМНАТА ДЛЯ ГОНЩИКОВ</div>
+<div class="code" id="room">------</div>
+<div class="muted" id="status">Создай комнату, чтобы получить код</div>
+<button class="btn" id="create">СОЗДАТЬ КОМНАТУ</button>
+<button class="btn alt" id="start">НАЧАТЬ ГОНКУ</button>
+<button class="btn alt" id="again">НОВЫЙ ЗАЕЗД</button>
+<div class="track" id="track"><div class="road"></div></div>
+</section>
+<aside class="panel">
+<div class="muted">УЧАСТНИКИ</div>
+<div class="stat"><span id="count">0</span><small class="muted"> / 150</small></div>
+<div class="muted">Код для подключения:</div>
+<div id="joinlink" style="overflow-wrap:anywhere;color:#45dfff;margin:8px 0">—</div>
+<div class="playerlist" id="players"></div>
+</aside>
+</div>
+<section class="panel hidden" id="podium" style="margin-top:18px">
+<h2>🏆 ФИНИШ! ПОБЕДИТЕЛИ</h2>
+<div class="winners" id="winners"></div>
+</section>
+</div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket=io();
+let roomCode="";
+const $=id=>document.getElementById(id);
+$("create").onclick=()=>socket.emit("create-room",{},r=>{
+if(!r.ok)return;
+$("room").textContent=r.code;
+roomCode=r.code;
+const url=location.origin+"/join.html?room="+r.code;
+$("joinlink").innerHTML='<a style="color:#45dfff" href="'+url+'">'+url+'</a>';
+$("status").textContent="Отправь игрокам код или ссылку";
+});
+$("start").onclick=()=>socket.emit("start-race");
+$("again").onclick=()=>socket.emit("new-round");
+socket.on("state",s=>{
+if(!roomCode)roomCode=s.code;
+$("room").textContent=s.code;
+$("count").textContent=s.players.length;
+$("status").textContent=s.status==="lobby"?"Ожидание игроков":s.status==="racing"?"ГОНКА ИДЁТ":"Заезд завершён";
+$("players").innerHTML=s.players.slice().sort((a,b)=>b.progress-a.progress).map((p,i)=>
+'<div class="player"><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+p.color+'"></i> '+(i+1)+'. '+esc(p.name)+'</span><b>'+Math.round(p.progress*100)+'%</b></div>'
+).join("");
+$("track").querySelectorAll(".car").forEach(x=>x.remove());
+s.players.forEach((p,i)=>{
+const el=document.createElement("div");
+el.className="car";
+el.style.color=p.color;
+el.style.background=p.color;
+el.style.left=(14+Math.min(70,p.progress*70))+"%";
+el.style.top=(95+(i%5)*35)+"px";
+$("track").appendChild(el);
+});
+if(s.status==="finished"){
+$("podium").classList.remove("hidden");
+$("winners").innerHTML=s.winners.map(w=>
+'<div class="winner"><b>'+(w.place===1?'🥇':w.place===2?'🥈':'🥉')+'</b><h3>'+esc(w.name)+'</h3><div>'+w.progress+'%</div></div>'
+).join("");
+}else $("podium").classList.add("hidden");
+});
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+</script>
+</body>
+</html>
