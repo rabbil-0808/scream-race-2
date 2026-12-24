@@ -9,24 +9,23 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090718;color:white;font-family:Arial,sans-serif}
-button{border:0;border-radius:12px;padding:14px;font-weight:900;cursor:pointer}
-.app{max-width:1500px;margin:auto;padding:14px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
-.logo{font-size:25px;font-weight:1000;letter-spacing:2px;color:#37eaff;text-shadow:0 0 18px #00dfff}
+.app{max-width:1500px;margin:auto;padding:12px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.logo{font-size:23px;font-weight:1000;letter-spacing:2px;color:#37eaff;text-shadow:0 0 18px #00dfff}
 .connection{font-size:12px;color:#65efad}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:13px}
 .game{position:relative;overflow:hidden;border:1px solid #514477;border-radius:17px;background:#100d27}
 canvas{display:block;width:100%;height:620px}
 .hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none}
-.hudbox{background:#090817e8;border:1px solid #514477;border-radius:10px;padding:9px 13px}
+.hudbox{background:#090817e8;border:1px solid #514477;border-radius:10px;padding:9px 12px}
 .hudbox small{display:block;color:#aaa;font-size:10px;margin-bottom:5px}
-.hudbox strong{font-size:19px}
+.hudbox strong{font-size:18px}
 .panel{background:#14112b;border:1px solid #46406e;border-radius:16px;padding:15px}
 h3{color:#42eaff;font-size:14px;margin:0 0 12px}
 .code{background:#080718;border-radius:10px;padding:12px;text-align:center;font-size:33px;font-weight:1000;letter-spacing:5px}
 .qr{display:none;text-align:center;margin:12px 0}
-.qr img{width:140px;height:140px;background:white;padding:5px;border-radius:8px}
-button{width:100%;margin:5px 0}
+.qr img{width:150px;height:150px;background:white;padding:5px;border-radius:8px}
+button{width:100%;margin:5px 0;border:0;border-radius:12px;padding:14px;font-weight:900;cursor:pointer}
 .blue{background:linear-gradient(90deg,#21e2ff,#7b62ff);color:#09091b}
 .green{background:#5af0a8;color:#07150d}
 .dark{background:#39305d;color:white}
@@ -36,15 +35,22 @@ button:disabled{opacity:.35;cursor:not-allowed}
 #players{display:grid;gap:6px;max-height:245px;overflow:auto}
 .player{display:flex;align-items:center;gap:8px;background:#090819;padding:9px;border-radius:9px;font-size:12px}
 .dot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
-#countdown{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#070716a8;font-size:120px;font-weight:1000;color:white;text-shadow:0 0 35px #35eaff;z-index:5}
+#countdown{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#070716a8;font-size:100px;font-weight:1000;color:white;text-shadow:0 0 35px #35eaff;z-index:5}
 #countdown.pop{animation:pop .8s ease}
-@keyframes pop{0%{transform:scale(.2);opacity:0}45%{transform:scale(1.25);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes pop{0%{transform:scale(.2);opacity:0}45%{transform:scale(1.2);opacity:1}100%{transform:scale(1);opacity:1}}
 #podium{display:none;text-align:center;padding:18px;margin-top:13px;background:#19132e;border:1px solid #66508d;border-radius:15px}
 #podium h2{color:#ffe17b}
 .winners{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
 .winner{background:#090819;border:1px solid #514477;border-radius:12px;padding:15px;min-width:110px}
 .winner b{display:block;margin:7px}
-@media(max-width:800px){.layout{grid-template-columns:1fr}.app{padding:8px}canvas{height:510px}.logo{font-size:19px}.hudbox{padding:7px}.hudbox strong{font-size:15px}}
+@media(max-width:800px){
+ .layout{grid-template-columns:1fr}
+ .app{padding:8px}
+ canvas{height:510px}
+ .logo{font-size:19px}
+ .hudbox{padding:7px}
+ .hudbox strong{font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -65,17 +71,24 @@ button:disabled{opacity:.35;cursor:not-allowed}
   </div>
   <div id="countdown">3</div>
  </div>
- <div id="podium"><h2>🏆 ФИНИШ! ПОБЕДИТЕЛИ</h2><div class="winners" id="winners"></div></div>
+ <div id="podium">
+  <h2>🏆 ФИНИШ! ПОБЕДИТЕЛИ</h2>
+  <div class="winners" id="winners"></div>
+ </div>
 </section>
 
 <aside class="panel">
  <h3>КОМНАТА ИГРОКОВ</h3>
  <div class="code" id="code">------</div>
- <div class="qr" id="qr"><img id="qrimg" alt="QR-код"><p style="font-size:11px;color:#aaa">Отсканируй для входа</p></div>
+ <div class="qr" id="qr">
+  <img id="qrimg" alt="QR-код">
+  <p style="font-size:11px;color:#aaa">Отсканируй для входа</p>
+ </div>
  <button class="blue" id="create">＋ СОЗДАТЬ КОМНАТУ</button>
  <button class="dark" id="start" disabled>🏁 НАЧАТЬ ГОНКУ</button>
  <button class="green" id="again" disabled>↻ НОВЫЙ ЗАЕЗД</button>
- <div id="notice"></div><div id="link"></div>
+ <div id="notice"></div>
+ <div id="link"></div>
  <hr style="border-color:#393454;margin:15px 0">
  <h3>УЧАСТНИКИ: <span id="total">0</span></h3>
  <div id="players">Ожидание игроков...</div>
@@ -84,16 +97,27 @@ button:disabled{opacity:.35;cursor:not-allowed}
 </div>
 
 <script>
-const socket=io(),$=id=>document.getElementById(id);
-const canvas=$("track"),ctx=canvas.getContext("2d");
-let state=null,lastTime=0,worldTime=0,particles=[],shownCount="";
+const socket=io();
+const $=id=>document.getElementById(id);
+const canvas=$("track");
+const ctx=canvas.getContext("2d");
+
+let state=null;
 let width=0,height=0,dpr=1;
+let lastTime=0,worldTime=0;
+let particles=[];
+let shownCount="";
+
+const AIR=["plane","helicopter","rocket"];
+const GROUND=["sportcar","suv","firetruck","tank","crane","racecar"];
 
 function resize(){
  const r=canvas.getBoundingClientRect();
  dpr=Math.min(devicePixelRatio||1,2);
- width=r.width;height=r.height;
- canvas.width=width*dpr;canvas.height=height*dpr;
+ width=r.width;
+ height=r.height;
+ canvas.width=width*dpr;
+ canvas.height=height*dpr;
  ctx.setTransform(dpr,0,0,dpr,0,0);
 }
 addEventListener("resize",resize);
@@ -109,27 +133,45 @@ socket.on("disconnect",()=>{
 });
 
 $("create").onclick=()=>{
- socket.emit("create-room",{},r=>{
-  if(!r?.ok){$("notice").textContent="Не удалось создать комнату";return;}
+ $("notice").textContent="";
+ socket.emit("create-room",r=>{
+  if(!r?.ok){
+   $("notice").textContent="Не удалось создать комнату";
+   return;
+  }
+
   $("code").textContent=r.code;
-  const url=location.origin+r.joinUrl;
+
+  const url=r.joinUrl.startsWith("http")
+   ?r.joinUrl
+   :location.origin+r.joinUrl;
+
   $("link").textContent=url;
-  $("qrimg").src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(url);
+  $("qrimg").src=
+   "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+
+   encodeURIComponent(url);
+
   $("qr").style.display="block";
   $("create").disabled=true;
- });
+ };
 };
+
 $("start").onclick=()=>socket.emit("start-race");
 $("again").onclick=()=>socket.emit("new-round");
 
 socket.on("state",s=>{
  state=s;
+
  $("code").textContent=s.code;
  $("count").textContent=s.players.length;
  $("total").textContent=s.players.length;
  $("timer").textContent=(s.remaining/1000).toFixed(1);
+
  $("status").textContent=({
-  lobby:"ЛОББИ",countdown:"СТАРТ",racing:"ГОНКА",finished:"ФИНИШ"
+  lobby:"ЛОББИ",
+  countdown:"СТАРТ",
+  racing:"ГОНКА",
+  finished:"ФИНИШ"
  })[s.status]||s.status;
 
  $("start").disabled=s.status!=="lobby"||!s.players.length;
@@ -140,10 +182,14 @@ socket.on("state",s=>{
 
  if(s.status==="countdown"&&s.countdown>0){
   if(shownCount!==String(s.countdown)){
-   shownCount=String(s.countdown);showCount(shownCount);
+   shownCount=String(s.countdown);
+   showCount(shownCount);
   }
  }else if(s.status==="racing"){
-  if(shownCount!=="GO"){shownCount="GO";showCount("СТАРТ!");}
+  if(shownCount!=="GO"){
+   shownCount="GO";
+   showCount("СТАРТ!");
+  }
  }else{
   shownCount="";
   $("countdown").style.display="none";
@@ -152,40 +198,79 @@ socket.on("state",s=>{
 
 function showCount(value){
  const el=$("countdown");
- el.textContent=value;el.style.display="flex";
- el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");
- setTimeout(()=>{if(el.textContent===value)el.style.display="none";},850);
+ el.textContent=value;
+ el.style.display="flex";
+ el.classList.remove("pop");
+ void el.offsetWidth;
+ el.classList.add("pop");
+
+ setTimeout(()=>{
+  if(el.textContent===value)el.style.display="none";
+ },850);
 }
 
 function renderPlayers(players){
- const root=$("players");root.replaceChildren();
- if(!players.length){root.textContent="Ожидание игроков...";return;}
- const sorted=[...players].sort((a,b)=>b.progress-a.progress);
- sorted.forEach((p,i)=>{
-  const row=document.createElement("div");row.className="player";
-  const dot=document.createElement("i");dot.className="dot";dot.style.background=p.color;
-  const name=document.createElement("b");name.textContent=p.name;
-  const place=document.createElement("span");place.style.marginLeft="auto";place.textContent="#"+(i+1);
-  row.append(dot,name,place);root.append(row);
+ const root=$("players");
+ root.replaceChildren();
+
+ if(!players.length){
+  root.textContent="Ожидание игроков...";
+  return;
+ }
+
+ [...players].sort((a,b)=>b.progress-a.progress).forEach((p,i)=>{
+  const row=document.createElement("div");
+  row.className="player";
+
+  const dot=document.createElement("i");
+  dot.className="dot";
+  dot.style.background=p.color;
+
+  const name=document.createElement("b");
+  name.textContent=p.name;
+
+  const place=document.createElement("span");
+  place.style.marginLeft="auto";
+  place.textContent="#"+(i+1);
+
+  row.append(dot,name,place);
+  root.append(row);
  });
 }
 
 function renderWinners(list){
  $("podium").style.display=list?.length?"block":"none";
- const root=$("winners");root.replaceChildren();
+ const root=$("winners");
+ root.replaceChildren();
+
  (list||[]).forEach((p,i)=>{
-  const box=document.createElement("div");box.className="winner";
-  const medal=document.createElement("div");medal.style.fontSize="30px";medal.textContent=["🥇","🥈","🥉"][i];
-  const name=document.createElement("b");name.textContent=p.name;
-  const score=document.createElement("small");score.textContent=p.progress+"%";
-  box.append(medal,name,score);root.append(box);
+  const box=document.createElement("div");
+  box.className="winner";
+
+  const medal=document.createElement("div");
+  medal.style.fontSize="30px";
+  medal.textContent=["🥇","🥈","🥉"][i];
+
+  const name=document.createElement("b");
+  name.textContent=p.name;
+
+  const score=document.createElement("small");
+  score.textContent=Math.round(p.progress*100)+"%";
+
+  box.append(medal,name,score);
+  root.append(box);
  });
 }
 
 socket.on("room-closed",()=>{
  $("notice").textContent="Комната закрыта ведущим.";
- $("create").disabled=false;$("start").disabled=true;$("again").disabled=true;
- $("qr").style.display="none";$("code").textContent="------";state=null;
+ $("create").disabled=false;
+ $("start").disabled=true;
+ $("again").disabled=true;
+ $("qr").style.display="none";
+ $("code").textContent="------";
+ $("link").textContent="";
+ state=null;
 });
 
 function gradient(y1,y2,stops){
@@ -195,15 +280,17 @@ function gradient(y1,y2,stops){
 }
 
 function drawSky(t){
- const sky=gradient(0,height*.65,[
-  [0,"#090b27"],[.55,"#25204c"],[1,"#64274d"]
+ ctx.fillStyle=gradient(0,height*.55,[
+  [0,"#080b27"],
+  [.5,"#201b48"],
+  [1,"#54234c"]
  ]);
- ctx.fillStyle=sky;ctx.fillRect(0,0,width,height*.67);
+ ctx.fillRect(0,0,width,height*.55);
 
- // Звёзды и неоновое свечение
- for(let i=0;i<70;i++){
-  const x=(i*137)%width,y=(i*53)%(height*.43);
-  ctx.globalAlpha=.35+.35*Math.sin(t*.001+i);
+ for(let i=0;i<65;i++){
+  const x=(i*137)%width;
+  const y=(i*53)%(height*.48);
+  ctx.globalAlpha=.3+.4*Math.sin(t*.001+i);
   ctx.fillStyle=i%2?"#4ceaff":"#ff73d8";
   ctx.fillRect(x,y,2,2);
  }
@@ -211,15 +298,21 @@ function drawSky(t){
 }
 
 function drawBuildings(t){
- const base=height*.65;
- for(let i=0;i<27;i++){
-  const bw=27+(i%4)*14,bh=65+(i*37)%135;
+ const base=height*.55;
+
+ for(let i=0;i<28;i++){
+  const bw=27+(i%4)*14;
+  const bh=65+(i*37)%(height*.36);
+
   const x=((i*89-worldTime*.025)%(width+90)+width+90)%(width+90)-45;
   const y=base-bh;
+
   ctx.fillStyle=i%2?"#151633":"#202044";
   ctx.fillRect(x,y,bw,bh);
+
   ctx.strokeStyle=i%2?"#3d5b9e":"#a23d94";
   ctx.strokeRect(x,y,bw,bh);
+
   for(let yy=y+10;yy<base-8;yy+=14){
    for(let xx=x+6;xx<x+bw-4;xx+=11){
     ctx.globalAlpha=.45+.4*Math.sin(t*.003+i+xx);
@@ -227,220 +320,389 @@ function drawBuildings(t){
     ctx.fillRect(xx,yy,4,6);
    }
   }
-  ctx.globalAlpha=1;
- }
-}
-
-function drawBatkenLandmarks(t){
- const base=height*.65;
- const landmarks=[
-  {x:width*.16,type:"stela"},
-  {x:width*.43,type:"monument"},
-  {x:width*.74,type:"mountains"}
- ];
- landmarks.forEach((o,i)=>{
-  const x=((o.x-worldTime*.012)%(width+300)+width+300)%(width+300)-100;
-  if(o.type==="stela"){
-   ctx.fillStyle="#d9d7e4";
-   ctx.beginPath();ctx.moveTo(x,base-5);ctx.lineTo(x+9,base-92);ctx.lineTo(x+35,base-92);ctx.lineTo(x+45,base-5);ctx.fill();
-   ctx.fillStyle="#ff4a75";ctx.font="bold 11px Arial";ctx.textAlign="center";
-   ctx.fillText("БАТКЕН",x+23,base-53);
-   ctx.fillStyle="#77758f";ctx.fillRect(x-9,base-8,63,9);
-  }
-  if(o.type==="monument"){
-   ctx.fillStyle="#6d4a43";ctx.fillRect(x,base-55,48,55);
-   ctx.fillStyle="#a9a0a1";ctx.fillRect(x-7,base-60,62,8);
-   ctx.fillStyle="#c5a38a";
-   ctx.beginPath();ctx.arc(x+24,base-76,10,0,Math.PI*2);ctx.fill();
-   ctx.fillRect(x+17,base-68,14,20);
-   ctx.fillStyle="#f1c45b";ctx.fillRect(x+5,base-54,38,3);
-  }
-  if(o.type==="mountains"){
-   ctx.fillStyle="#5b638a";
-   ctx.beginPath();ctx.moveTo(x-40,base-5);ctx.lineTo(x+55,base-120);ctx.lineTo(x+155,base-5);ctx.fill();
-   ctx.fillStyle="#dce9fa";
-   ctx.beginPath();ctx.moveTo(x+55,base-120);ctx.lineTo(x+36,base-94);ctx.lineTo(x+72,base-100);ctx.fill();
-   ctx.fillStyle="#b63c6b";
-   ctx.beginPath();ctx.moveTo(x+15,base-8);ctx.lineTo(x+30,base-35);ctx.lineTo(x+45,base-8);ctx.fill();
-   ctx.fillStyle="#ff8caa";
-   ctx.beginPath();ctx.arc(x+30,base-34,5,0,7);ctx.fill();
-   ctx.font="bold 11px Arial";ctx.fillStyle="#ffd4e6";
-   ctx.fillText("АЙГҮЛ-ТАШ",x+55,base-12);
-  }
- });
-}
-
-function drawRoad(t){
- const y=height*.65,rh=height*.30;
- ctx.fillStyle=gradient(y,y+rh,[[0,"#35374d"],[.5,"#191b30"],[1,"#303248"]]);
- ctx.fillRect(0,y,width,rh);
-
- // Полосы трассы
- for(let i=0;i<5;i++){
-  const yy=y+rh*(i+.5)/5;
-  ctx.strokeStyle=i===0||i===4?"#35dfff":"#66677c";
-  ctx.lineWidth=i===0||i===4?3:1;
-  ctx.setLineDash(i===0||i===4?[]:[20,20]);
-  ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(width,yy);ctx.stroke();
- }
- ctx.setLineDash([]);
-
- // Неоновые края
- ctx.shadowColor="#23eaff";ctx.shadowBlur=17;
- ctx.fillStyle="#23eaff";ctx.fillRect(0,y-3,width,3);
- ctx.shadowColor="#fa4bc6";ctx.fillStyle="#fa4bc6";ctx.fillRect(0,y+rh,width,3);
- ctx.shadowBlur=0;
-
- // Движущаяся разметка
- const shift=(t*.13)%100;
- for(let x=-100;x<width+100;x+=100){
-  ctx.fillStyle="#e8f7ff";
-  ctx.globalAlpha=.7;
-  ctx.fillRect(x-shift,y+rh*.5-2,48,4);
  }
  ctx.globalAlpha=1;
 }
 
-function drawFinishLine(){
- const x=width-48,y=height*.13,h=height*.82;
- ctx.fillStyle="#f4f5ff";
- ctx.fillRect(x,y,18,h);
- for(let yy=0;yy<h;yy+=18){
-  for(let xx=0;xx<36;xx+=18){
-   if((Math.floor(yy/18)+Math.floor(xx/18))%2===0){
-    ctx.fillStyle="#09091a";
-   }else ctx.fillStyle="#fff";
-   ctx.fillRect(x+xx,y+yy,18,18);
+function drawAirZone(){
+ const top=height*.09;
+ const bottom=height*.48;
+
+ ctx.fillStyle="#10102c";
+ ctx.globalAlpha=.28;
+ ctx.fillRect(0,top,width,bottom-top);
+ ctx.globalAlpha=1;
+
+ ctx.strokeStyle="#4b4380";
+ ctx.setLineDash([12,15]);
+ ctx.lineWidth=1;
+
+ for(let i=1;i<=3;i++){
+  const y=top+(bottom-top)*i/4;
+  ctx.beginPath();
+  ctx.moveTo(0,y);
+  ctx.lineTo(width,y);
+  ctx.stroke();
+ }
+ ctx.setLineDash([]);
+}
+
+function drawRoad(t){
+ const y=height*.55;
+ const roadH=height*.40;
+
+ ctx.fillStyle=gradient(y,y+roadH,[
+  [0,"#35374d"],
+  [.5,"#191b30"],
+  [1,"#303248"]
+ ]);
+ ctx.fillRect(0,y,width,roadH);
+
+ const laneH=roadH/6;
+
+ for(let i=0;i<=6;i++){
+  const yy=y+i*laneH;
+  ctx.strokeStyle=(i===0||i===6)?"#35dfff":"#66677c";
+  ctx.lineWidth=(i===0||i===6)?3:1;
+  ctx.setLineDash((i===0||i===6)?[]:[18,20]);
+  ctx.beginPath();
+  ctx.moveTo(0,yy);
+  ctx.lineTo(width,yy);
+  ctx.stroke();
+ }
+ ctx.setLineDash([]);
+
+ const shift=(t*.13)%100;
+ for(let i=0;i<6;i++){
+  const yy=y+i*laneH+laneH/2;
+  for(let x=-100;x<width+100;x+=100){
+   ctx.fillStyle="#e8f7ff";
+   ctx.globalAlpha=.55;
+   ctx.fillRect(x-shift,yy-2,38,4);
   }
  }
- ctx.fillStyle="#fff";
- ctx.font="bold 18px Arial";
- ctx.textAlign="center";
- ctx.shadowColor="#ffec75";ctx.shadowBlur=18;
- ctx.fillText("ФИНИШ",x+10,y-12);
+ ctx.globalAlpha=1;
+
+ ctx.shadowColor="#23eaff";
+ ctx.shadowBlur=17;
+ ctx.fillStyle="#23eaff";
+ ctx.fillRect(0,y-3,width,3);
+
+ ctx.shadowColor="#fa4bc6";
+ ctx.fillStyle="#fa4bc6";
+ ctx.fillRect(0,y+roadH,width,3);
  ctx.shadowBlur=0;
 }
 
-function drawVehicle(p,x,y,place,t){
- const flying=["plane","helicopter","rocket"].includes(p.vehicle);
- const scale=Math.max(.65,Math.min(1,width/900));
- ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+function drawFinishLine(){
+ const x=width-45;
+ const cell=14;
 
- // Тень и подсветка
- ctx.fillStyle="#0009";ctx.beginPath();ctx.ellipse(0,18,38,7,0,0,7);ctx.fill();
- ctx.shadowColor=p.color;ctx.shadowBlur=17;
- ctx.fillStyle=p.color;
+ // Маленькие финишные метки для трёх воздушных полос.
+ const airTop=height*.09;
+ const airBottom=height*.48;
 
- const v=p.vehicle||"sportcar";
+ for(let i=0;i<3;i++){
+  const cy=airTop+(airBottom-airTop)*(i+.5)/3;
+  drawChecker(x,cy-9,30,18,cell);
+ }
 
- if(v==="plane"){
-  ctx.beginPath();ctx.moveTo(-43,0);ctx.lineTo(-9,-5);ctx.lineTo(-1,-23);
-  ctx.lineTo(8,-23);ctx.lineTo(12,-5);ctx.lineTo(42,0);
-  ctx.lineTo(12,7);ctx.lineTo(6,20);ctx.lineTo(-3,20);ctx.lineTo(-10,7);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#fff";ctx.fillRect(15,-2,10,3);
- }else if(v==="helicopter"){
-  ctx.beginPath();ctx.ellipse(0,2,28,12,0,0,7);ctx.fill();
-  ctx.fillRect(-3,-10,6,10);ctx.fillRect(-36,-15,72,3);
-  ctx.fillRect(-37,2,10,4);ctx.fillRect(22,2,22,3);
-  ctx.fillRect(-10,13,20,3);
- }else if(v==="rocket"){
-  ctx.beginPath();ctx.moveTo(45,0);ctx.lineTo(20,-12);ctx.lineTo(-30,-12);
-  ctx.lineTo(-40,0);ctx.lineTo(-30,12);ctx.lineTo(20,12);ctx.closePath();ctx.fill();
-  ctx.beginPath();ctx.moveTo(-38,-8);ctx.lineTo(-51,-18);ctx.lineTo(-48,0);ctx.lineTo(-51,18);ctx.lineTo(-38,8);ctx.fill();
-  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(12,0,5,0,7);ctx.fill();
- }else{
-  if(v==="sportcar"||v==="racecar"||v==="suv"||v==="firetruck"){
-   ctx.beginPath();
-   ctx.moveTo(-40,8);ctx.lineTo(-36,-8);ctx.lineTo(-20,-13);
-   ctx.lineTo(-10,-27);ctx.lineTo(15,-27);ctx.lineTo(30,-12);
-   ctx.lineTo(42,-7);ctx.lineTo(46,8);ctx.closePath();ctx.fill();
-   ctx.fillStyle="#101a35";
-   ctx.beginPath();ctx.moveTo(-10,-16);ctx.lineTo(-5,-24);ctx.lineTo(12,-24);ctx.lineTo(23,-13);ctx.fill();
-   if(v==="firetruck"){ctx.fillStyle="#ffe9d0";ctx.fillRect(-10,-39,34,12);ctx.fillStyle="#ffdf4e";ctx.fillRect(0,-42,15,4);}
-   if(v==="suv"){ctx.fillStyle="#26314b";ctx.fillRect(-15,-30,31,5);}
-   if(v==="racecar"){ctx.fillStyle="#fff";ctx.fillRect(-2,-25,5,33);}
-   ctx.fillStyle="#090912";
-   ctx.beginPath();ctx.arc(-25,9,9,0,7);ctx.arc(26,9,9,0,7);ctx.fill();
-   ctx.fillStyle="#c6faff";
-   ctx.beginPath();ctx.arc(-25,9,4,0,7);ctx.arc(26,9,4,0,7);ctx.fill();
-   ctx.fillStyle="#fff";ctx.fillRect(38,-4,6,4);
-  }else if(v==="tank"){
-   ctx.fillRect(-34,-10,68,22);
-   ctx.fillStyle="#171a25";ctx.fillRect(-39,8,78,9);
-   ctx.fillStyle="#b8c6aa";ctx.beginPath();ctx.arc(0,-12,14,0,7);ctx.fill();
-   ctx.fillRect(4,-17,40,4);
-   ctx.fillStyle="#111";ctx.fillRect(-32,11,64,3);
-  }else if(v==="crane"){
-   ctx.fillRect(-31,-4,60,16);
-   ctx.fillStyle="#111";ctx.fillRect(-25,10,13,8);ctx.fillRect(15,10,13,8);
-   ctx.strokeStyle="#ffdf5b";ctx.lineWidth=5;
-   ctx.beginPath();ctx.moveTo(-12,-5);ctx.lineTo(-12,-35);ctx.lineTo(33,-35);ctx.stroke();
-   ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(30,-35);ctx.lineTo(30,-12);ctx.stroke();
-   ctx.fillStyle="#ffe16a";ctx.fillRect(25,-13,10,8);
+ // Финишная метка на автомобильной трассе.
+ const roadY=height*.55;
+ const roadH=height*.40;
+ drawChecker(x,roadY,30,roadH,cell);
+
+ ctx.fillStyle="#fff";
+ ctx.font="bold 15px Arial";
+ ctx.textAlign="center";
+ ctx.shadowColor="#ffdf45";
+ ctx.shadowBlur=12;
+ ctx.fillText("ФИНИШ",x+15,roadY-12);
+ ctx.shadowBlur=0;
+}
+
+function drawChecker(x,y,w,h,cell){
+ for(let yy=0;yy<h;yy+=cell){
+  for(let xx=0;xx<w;xx+=cell){
+   ctx.fillStyle=
+    ((Math.floor(yy/cell)+Math.floor(xx/cell))%2===0)
+    ?"white":"#09091a";
+   ctx.fillRect(x+xx,y+yy,Math.min(cell,w-xx),Math.min(cell,h-yy));
   }
  }
+}
+
+function drawVehicle(p,x,y,place,t){
+ const v=p.vehicle||"sportcar";
+ const scale=Math.max(.65,Math.min(1,width/900));
+
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.scale(scale,scale);
+
+ // Тень
+ ctx.fillStyle="#0009";
+ ctx.beginPath();
+ ctx.ellipse(0,18,37,6,0,0,Math.PI*2);
+ ctx.fill();
+
+ const colors={
+  1:"#28dfff",
+  2:"#ffdf45",
+  3:"#ff394e",
+  4:"#b7bac8"
+ };
+
+ ctx.shadowColor=p.color||"#35eaff";
+ ctx.shadowBlur=14;
+ ctx.fillStyle=p.color||"#35eaff";
+
+ if(v==="plane"){
+  // Самолёт
+  ctx.beginPath();
+  ctx.moveTo(-43,0);
+  ctx.lineTo(-9,-5);
+  ctx.lineTo(-1,-23);
+  ctx.lineTo(8,-23);
+  ctx.lineTo(12,-5);
+  ctx.lineTo(42,0);
+  ctx.lineTo(12,7);
+  ctx.lineTo(6,20);
+  ctx.lineTo(-3,20);
+  ctx.lineTo(-10,7);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle="#fff";
+  ctx.fillRect(15,-2,10,3);
+ }
+ else if(v==="helicopter"){
+  // Вертолёт
+  ctx.beginPath();
+  ctx.ellipse(0,2,28,12,0,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillRect(-3,-10,6,10);
+  ctx.fillRect(-36,-15,72,3);
+  ctx.fillRect(-37,2,10,4);
+  ctx.fillRect(22,2,22,3);
+  ctx.fillRect(-10,13,20,3);
+ }
+ else if(v==="rocket"){
+  // Ракета
+  ctx.beginPath();
+  ctx.moveTo(45,0);
+  ctx.lineTo(20,-12);
+  ctx.lineTo(-30,-12);
+  ctx.lineTo(-40,0);
+  ctx.lineTo(-30,12);
+  ctx.lineTo(20,12);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(-38,-8);
+  ctx.lineTo(-51,-18);
+  ctx.lineTo(-48,0);
+  ctx.lineTo(-51,18);
+  ctx.lineTo(-38,8);
+  ctx.fill();
+
+  ctx.fillStyle="#fff";
+  ctx.beginPath();
+  ctx.arc(12,0,5,0,Math.PI*2);
+  ctx.fill();
+ }
+ else if(v==="tank"){
+  // Танк
+  ctx.fillRect(-34,-10,68,22);
+
+  ctx.fillStyle="#171a25";
+  ctx.fillRect(-39,8,78,9);
+
+  ctx.fillStyle="#b8c6aa";
+  ctx.beginPath();
+  ctx.arc(0,-12,14,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillRect(4,-17,40,4);
+ }
+ else if(v==="crane"){
+  // Подъёмный кран
+  ctx.fillRect(-31,-4,60,16);
+
+  ctx.fillStyle="#111";
+  ctx.fillRect(-25,10,13,8);
+  ctx.fillRect(15,10,13,8);
+
+  ctx.strokeStyle="#ffdf5b";
+  ctx.lineWidth=5;
+  ctx.beginPath();
+  ctx.moveTo(-12,-5);
+  ctx.lineTo(-12,-35);
+  ctx.lineTo(33,-35);
+  ctx.stroke();
+
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(30,-35);
+  ctx.lineTo(30,-12);
+  ctx.stroke();
+ }
+ else{
+  // Спорткар, внедорожник, пожарная и гоночная машина
+  ctx.beginPath();
+  ctx.moveTo(-40,8);
+  ctx.lineTo(-36,-8);
+  ctx.lineTo(-20,-13);
+  ctx.lineTo(-10,-27);
+  ctx.lineTo(15,-27);
+  ctx.lineTo(30,-12);
+  ctx.lineTo(42,-7);
+  ctx.lineTo(46,8);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle="#101a35";
+  ctx.beginPath();
+  ctx.moveTo(-10,-16);
+  ctx.lineTo(-5,-24);
+  ctx.lineTo(12,-24);
+  ctx.lineTo(23,-13);
+  ctx.fill();
+
+  if(v==="firetruck"){
+   ctx.fillStyle="#ffe9d0";
+   ctx.fillRect(-10,-39,34,12);
+   ctx.fillStyle="#ffdf4e";
+   ctx.fillRect(0,-42,15,4);
+  }
+
+  if(v==="suv"){
+   ctx.fillStyle="#26314b";
+   ctx.fillRect(-15,-30,31,5);
+  }
+
+  if(v==="racecar"){
+   ctx.fillStyle="#fff";
+   ctx.fillRect(-2,-25,5,33);
+  }
+
+  ctx.fillStyle="#090912";
+  ctx.beginPath();
+  ctx.arc(-25,9,9,0,Math.PI*2);
+  ctx.arc(26,9,9,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle="#c6faff";
+  ctx.beginPath();
+  ctx.arc(-25,9,4,0,Math.PI*2);
+  ctx.arc(26,9,4,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle="#fff";
+  ctx.fillRect(38,-4,6,4);
+ }
+
  ctx.shadowBlur=0;
 
- if(place===1||place===2||place===3||place===4){
-  const colors={1:"#28dfff",2:"#ffdf45",3:"#ff394e",4:"#b7bac8"};
-  for(let i=0;i<3;i++){
+ // Эффекты лидеров: 1 синий, 2 золотой, 3 красный, 4 дым.
+ if(place<=4){
+  const color=colors[place];
+
+  if(Math.random()<.25){
    particles.push({
-    x:x-35*scale,y:y+(Math.random()-.5)*13,
-    vx:-1.5-Math.random()*2,vy:(Math.random()-.5)*1.8,
-    life:.8,size:3+Math.random()*5,color:colors[place]
+    x:x-30*scale,
+    y:y+(Math.random()-.5)*12,
+    vx:-1.5-Math.random()*2,
+    vy:(Math.random()-.5)*1.8,
+    life:.8,
+    size:3+Math.random()*4,
+    color
    });
   }
  }
+
  ctx.restore();
 
- ctx.textAlign="center";ctx.font="bold 11px Arial";
- ctx.fillStyle="#fff";ctx.shadowColor="#000";ctx.shadowBlur=7;
- ctx.fillText(p.name,x,y-30*scale);ctx.shadowBlur=0;
+ ctx.textAlign="center";
+ ctx.font="bold 11px Arial";
+ ctx.fillStyle="#fff";
+ ctx.shadowColor="#000";
+ ctx.shadowBlur=7;
+ ctx.fillText(p.name,x,y-29*scale);
+ ctx.shadowBlur=0;
 }
 
 function drawParticles(dt){
  for(let i=particles.length-1;i>=0;i--){
   const p=particles[i];
-  p.x+=p.vx*dt*.06;p.y+=p.vy*dt*.06;p.life-=dt*.0014;
+
+  p.x+=p.vx*dt*.06;
+  p.y+=p.vy*dt*.06;
+  p.life-=dt*.0014;
+
   ctx.globalAlpha=Math.max(0,p.life);
-  ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=15;
-  ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,7);ctx.fill();
+  ctx.fillStyle=p.color;
+  ctx.shadowColor=p.color;
+  ctx.shadowBlur=12;
+
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+  ctx.fill();
+
   if(p.life<=0)particles.splice(i,1);
  }
- ctx.globalAlpha=1;ctx.shadowBlur=0;
+
+ ctx.globalAlpha=1;
+ ctx.shadowBlur=0;
 }
 
 function drawScene(t){
- const dt=Math.min(40,t-lastTime||16);lastTime=t;
+ const dt=Math.min(40,t-lastTime||16);
+ lastTime=t;
  worldTime+=dt;
+
  ctx.clearRect(0,0,width,height);
+
  drawSky(t);
  drawBuildings(t);
- drawBatkenLandmarks(t);
+ drawAirZone();
  drawRoad(t);
 
  const players=state?.players||[];
  const sorted=[...players].sort((a,b)=>b.progress-a.progress);
- const roadY=height*.65,roadH=height*.30;
- const laneH=roadH/5;
 
- sorted.forEach((p,i)=>{
-  const flying=["plane","helicopter","rocket"].includes(p.vehicle);
-  let lane;
-  if(flying)lane=i%2;
-  else lane=2+(i%3);
-  const y=flying
-   ?height*.18+lane*height*.13
-   :roadY+(lane-2)*laneH+laneH*.5;
+ const airPlayers=sorted.filter(p=>AIR.includes(p.vehicle));
+ const groundPlayers=sorted.filter(p=>GROUND.includes(p.vehicle));
 
-  const x=35+(width-105)*Math.max(0,Math.min(1,p.progress));
+ // Три воздушные полосы.
+ airPlayers.forEach((p,i)=>{
+  const lane=i%3;
+  const y=height*.16+lane*height*.12;
+  const x=35+(width-100)*Math.max(0,Math.min(1,p.progress));
+  drawVehicle(p,x,y,i+1,t);
+ });
+
+ // Шесть дорожных полос.
+ groundPlayers.forEach((p,i)=>{
+  const lane=i%6;
+  const roadY=height*.55;
+  const roadH=height*.40;
+  const laneH=roadH/6;
+  const y=roadY+lane*laneH+laneH*.5;
+  const x=35+(width-100)*Math.max(0,Math.min(1,p.progress));
   drawVehicle(p,x,y,i+1,t);
  });
 
  drawFinishLine();
  drawParticles(dt);
 }
-function loop(t){drawScene(t);requestAnimationFrame(loop)}
+
+function loop(t){
+ drawScene(t);
+ requestAnimationFrame(loop);
+}
 requestAnimationFrame(loop);
 </script>
 </body>
