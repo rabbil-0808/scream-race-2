@@ -1,108 +1,439 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SCREAM RACE 2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCREAM RACE 3</title>
+<script src="/socket.io/socket.io.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#070b18;color:white;font-family:Arial,sans-serif;background-image:radial-gradient(ellipse at 50% 0,#20265a,transparent 55%)}
-.wrap{max-width:1100px;margin:auto;padding:22px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.logo{font-size:25px;font-weight:900;letter-spacing:2px}
-.logo span{color:#32dfff}
-.pill{color:#a9b6d8;border:1px solid #313d68;padding:8px 12px;border-radius:20px}
-.hero{display:grid;grid-template-columns:1fr 300px;gap:18px;margin-top:24px}
-.panel{background:#10182d;border:1px solid #28365c;border-radius:18px;padding:20px;box-shadow:0 15px 50px #0005}
-.code{font-size:42px;font-weight:900;letter-spacing:8px;color:#4ce4ff;margin:12px 0}
-.muted{color:#91a0c4}
-.btn{border:0;border-radius:12px;padding:14px 20px;background:linear-gradient(90deg,#00c8ff,#7964ff);color:white;font-weight:800;font-size:15px;margin:6px 6px 0 0}
-.btn.alt{background:#263456}
-.track{height:330px;position:relative;overflow:hidden;border-radius:16px;background:linear-gradient(#111b35,#070d1e);margin-top:16px}
-.road{position:absolute;width:78%;height:210px;left:11%;top:58px;border:36px solid #333c55;border-radius:50%;box-shadow:0 0 0 3px #586481,0 0 25px #00d9ff55;transform:rotate(-9deg)}
-.road:after{content:"";position:absolute;inset:-20px;border:2px dashed #d5e4ff66;border-radius:50%}
-.car{position:absolute;width:35px;height:18px;border-radius:8px 12px 5px 5px;box-shadow:0 0 18px currentColor;transform:rotate(-20deg)}
-.car:after{content:"";position:absolute;left:8px;top:-4px;width:17px;height:7px;background:#dceaff;border-radius:5px}
-.playerlist{display:grid;gap:9px;margin-top:12px}
-.player{display:flex;justify-content:space-between;padding:10px;background:#0b1224;border-radius:10px}
-.stat{font-size:28px;font-weight:900}
-.winners{display:flex;gap:10px;flex-wrap:wrap}
-.winner{flex:1;min-width:120px;text-align:center;padding:18px;border-radius:14px;background:#1a2746}
-.winner b{font-size:24px}
-.hidden{display:none}
-@media(max-width:720px){.hero{grid-template-columns:1fr}.track{height:270px}.road{height:160px;top:55px}}
+body{margin:0;background:#080713;color:#fff;font-family:Arial,sans-serif}
+button{border:0;border-radius:12px;padding:13px 18px;font-weight:900;cursor:pointer}
+.app{max-width:1500px;margin:auto;padding:18px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.logo{font-size:27px;font-weight:1000;letter-spacing:2px;color:#39eaff;text-shadow:0 0 18px #00cfff}
+.status{color:#a7a2c7;font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px}
+.game{position:relative;min-height:570px;background:#101027;border:1px solid #34305b;border-radius:18px;overflow:hidden}
+canvas{display:block;width:100%;height:570px}
+.hud{position:absolute;top:15px;left:15px;right:15px;display:flex;justify-content:space-between;pointer-events:none;gap:10px}
+.hudbox{background:#090817d9;border:1px solid #49416c;border-radius:12px;padding:10px 14px}
+.hud small{display:block;color:#aaa4ca;font-size:10px;margin-bottom:5px}
+.hud strong{font-size:22px}
+#timer{color:#54efff}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.message{background:#090817d9;border:1px solid #504878;padding:18px 24px;border-radius:15px;text-align:center;max-width:85%}
+.message h2{margin:0 0 7px;color:#43eaff}
+.message p{margin:0;color:#c2bddb;font-size:13px}
+.panel{background:#121024;border:1px solid #34305b;border-radius:18px;padding:17px}
+.panel h3{margin:0 0 14px;color:#50eaff;font-size:15px;letter-spacing:1px}
+.roomcode{font-size:34px;font-weight:1000;letter-spacing:6px;text-align:center;color:#fff;background:#090817;padding:15px;border-radius:12px;margin:10px 0}
+.qr{display:none;text-align:center;margin:14px 0}
+.qr img{width:160px;height:160px;background:white;padding:7px;border-radius:10px}
+.qr p{font-size:12px;color:#aaa}
+.actions{display:grid;gap:9px;margin:14px 0}
+.primary{background:#24dff5;color:#071018}
+.secondary{background:#292442;color:#fff;border:1px solid #514775}
+.green{background:#58efaa;color:#07150e}
+button:disabled{opacity:.35;cursor:not-allowed}
+#players{display:grid;gap:7px;max-height:250px;overflow:auto}
+.player{display:flex;align-items:center;gap:9px;background:#0b0a18;padding:9px;border-radius:9px;font-size:13px}
+.dot{width:12px;height:12px;border-radius:4px;flex-shrink:0;box-shadow:0 0 10px currentColor}
+.player span:last-child{margin-left:auto;color:#a9a4c4}
+.link{font-size:11px;color:#aaa;overflow-wrap:anywhere;margin-top:10px}
+.podium{display:none;margin-top:16px;padding:20px;background:#15112a;border:1px solid #51416f;border-radius:18px;text-align:center}
+.podium h2{color:#ffe17b}
+.winners{display:flex;justify-content:center;align-items:end;gap:12px;flex-wrap:wrap}
+.winner{min-width:115px;padding:15px 12px;background:#0a0917;border-radius:12px;border:1px solid #49416c}
+.winner .medal{font-size:28px}
+.winner strong{display:block;margin:7px 0}
+.winner small{color:#aaa}
+#notice{color:#ff8caa;font-size:12px;min-height:18px}
+@media(max-width:850px){
+ .layout{grid-template-columns:1fr}
+ .game{min-height:420px}
+ canvas{height:420px}
+ .app{padding:10px}
+ header{align-items:flex-start}
+ .logo{font-size:21px}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-<div class="top">
-<div class="logo">SCREAM <span>RACE</span> 2</div>
-<div class="pill">NEON CITY • MULTIPLAYER</div>
+<div class="app">
+<header>
+ <div class="logo">🏁 SCREAM RACE 3</div>
+ <div class="status" id="connection">Подключение...</div>
+</header>
+
+<div class="layout">
+ <section>
+  <div class="game">
+   <canvas id="race"></canvas>
+   <div class="hud">
+    <div class="hudbox"><small>ОСТАЛОСЬ</small><strong id="timer">60.0</strong></div>
+    <div class="hudbox"><small>УЧАСТНИКИ</small><strong id="count">0</strong></div>
+    <div class="hudbox"><small>СТАТУС</small><strong id="raceStatus" style="font-size:14px">ОЖИДАНИЕ</strong></div>
+   </div>
+   <div class="overlay" id="overlay">
+    <div class="message">
+     <h2>ГОТОВЫ К ГОНКЕ?</h2>
+     <p>Создай комнату и пригласи друзей по QR-коду.</p>
+    </div>
+   </div>
+  </div>
+
+  <div class="podium" id="podium">
+   <h2>🏆 ПОБЕДИТЕЛИ ГОНКИ</h2>
+   <div class="winners" id="winners"></div>
+  </div>
+ </section>
+
+ <aside class="panel">
+  <h3>УПРАВЛЕНИЕ ГОНКОЙ</h3>
+  <div style="font-size:12px;color:#aaa">КОД КОМНАТЫ</div>
+  <div class="roomcode" id="roomCode">------</div>
+
+  <div class="qr" id="qrBox">
+   <img id="qrImage" alt="QR-код для входа">
+   <p>Отсканируй QR-код, чтобы присоединиться</p>
+  </div>
+
+  <div class="actions">
+   <button class="primary" id="createBtn">＋ СОЗДАТЬ КОМНАТУ</button>
+   <button class="secondary" id="startBtn" disabled>🏁 НАЧАТЬ ГОНКУ</button>
+   <button class="green" id="newBtn" disabled>↻ НОВЫЙ ЗАЕЗД</button>
+  </div>
+
+  <div id="notice"></div>
+  <div class="link" id="joinLink"></div>
+
+  <hr style="border-color:#302b4b;margin:17px 0">
+  <h3>ИГРОКИ <span id="playerTotal">0</span></h3>
+  <div id="players"><div style="color:#888;font-size:12px">Пока никого нет</div></div>
+ </aside>
 </div>
-<div class="hero">
-<section class="panel">
-<div class="muted">КОМНАТА ДЛЯ ГОНЩИКОВ</div>
-<div class="code" id="room">------</div>
-<div class="muted" id="status">Создай комнату, чтобы получить код</div>
-<button class="btn" id="create">СОЗДАТЬ КОМНАТУ</button>
-<button class="btn alt" id="start">НАЧАТЬ ГОНКУ</button>
-<button class="btn alt" id="again">НОВЫЙ ЗАЕЗД</button>
-<div class="track" id="track"><div class="road"></div></div>
-</section>
-<aside class="panel">
-<div class="muted">УЧАСТНИКИ</div>
-<div class="stat"><span id="count">0</span><small class="muted"> / 150</small></div>
-<div class="muted">Код для подключения:</div>
-<div id="joinlink" style="overflow-wrap:anywhere;color:#45dfff;margin:8px 0">—</div>
-<div class="playerlist" id="players"></div>
-</aside>
 </div>
-<section class="panel hidden" id="podium" style="margin-top:18px">
-<h2>🏆 ФИНИШ! ПОБЕДИТЕЛИ</h2>
-<div class="winners" id="winners"></div>
-</section>
-</div>
-<script src="/socket.io/socket.io.js"></script>
+
 <script>
-const socket=io();
-let roomCode="";
-const $=id=>document.getElementById(id);
-$("create").onclick=()=>socket.emit("create-room",{},r=>{
-if(!r.ok)return;
-$("room").textContent=r.code;
-roomCode=r.code;
-const url=location.origin+"/join.html?room="+r.code;
-$("joinlink").innerHTML='<a style="color:#45dfff" href="'+url+'">'+url+'</a>';
-$("status").textContent="Отправь игрокам код или ссылку";
+const socket = io();
+const canvas = document.getElementById("race");
+const ctx = canvas.getContext("2d");
+const $ = id => document.getElementById(id);
+
+let roomCode = null;
+let gameState = null;
+let created = false;
+let camera = 0;
+let lastFrame = 0;
+
+const colors = ["#27d7ff","#ff4d78","#a56bff","#65ed9b","#ffd34a","#ff914d","#ff7bd4","#79bdff"];
+
+socket.on("connect",()=>{
+ $("connection").textContent="● СЕРВЕР ПОДКЛЮЧЁН";
+ $("connection").style.color="#65ed9b";
 });
-$("start").onclick=()=>socket.emit("start-race");
-$("again").onclick=()=>socket.emit("new-round");
-socket.on("state",s=>{
-if(!roomCode)roomCode=s.code;
-$("room").textContent=s.code;
-$("count").textContent=s.players.length;
-$("status").textContent=s.status==="lobby"?"Ожидание игроков":s.status==="racing"?"ГОНКА ИДЁТ":"Заезд завершён";
-$("players").innerHTML=s.players.slice().sort((a,b)=>b.progress-a.progress).map((p,i)=>
-'<div class="player"><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+p.color+'"></i> '+(i+1)+'. '+esc(p.name)+'</span><b>'+Math.round(p.progress*100)+'%</b></div>'
-).join("");
-$("track").querySelectorAll(".car").forEach(x=>x.remove());
-s.players.forEach((p,i)=>{
-const el=document.createElement("div");
-el.className="car";
-el.style.color=p.color;
-el.style.background=p.color;
-el.style.left=(14+Math.min(70,p.progress*70))+"%";
-el.style.top=(95+(i%5)*35)+"px";
-$("track").appendChild(el);
+socket.on("disconnect",()=>{
+ $("connection").textContent="● НЕТ СОЕДИНЕНИЯ";
+ $("connection").style.color="#ff6688";
 });
-if(s.status==="finished"){
-$("podium").classList.remove("hidden");
-$("winners").innerHTML=s.winners.map(w=>
-'<div class="winner"><b>'+(w.place===1?'🥇':w.place===2?'🥈':'🥉')+'</b><h3>'+esc(w.name)+'</h3><div>'+w.progress+'%</div></div>'
-).join("");
-}else $("podium").classList.add("hidden");
+socket.on("connect_error",()=>{
+ $("notice").textContent="Не удалось подключиться к серверу.";
 });
-function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+$("createBtn").onclick=()=>{
+ $("notice").textContent="";
+ socket.emit("create-room",{},result=>{
+  if(!result || !result.ok){
+   $("notice").textContent="Не удалось создать комнату.";
+   return;
+  }
+  created=true;
+  roomCode=result.code;
+  $("roomCode").textContent=roomCode;
+  const url=location.origin+result.joinUrl;
+  $("joinLink").textContent=url;
+  $("qrImage").src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(url);
+  $("qrBox").style.display="block";
+  $("createBtn").disabled=true;
+  $("notice").textContent="Комната создана! Отправь друзьям QR-код.";
+ });
+};
+
+$("startBtn").onclick=()=>socket.emit("start-race");
+$("newBtn").onclick=()=>socket.emit("new-round");
+
+socket.on("state",state=>{
+ gameState=state;
+ roomCode=state.code;
+ $("roomCode").textContent=state.code;
+ $("count").textContent=state.players.length;
+ $("playerTotal").textContent=state.players.length;
+ $("timer").textContent=(state.remaining/1000).toFixed(1);
+ $("raceStatus").textContent=
+  state.status==="lobby"?"ОЖИДАНИЕ":
+  state.status==="racing"?"ГОНКА":"ФИНИШ";
+
+ $("startBtn").disabled=state.status!=="lobby" || state.players.length===0;
+ $("newBtn").disabled=state.status!=="finished";
+ $("createBtn").disabled=true;
+
+ $("overlay").style.display=state.status==="racing"?"none":"flex";
+ if(state.status==="lobby"){
+  $("overlay").innerHTML='<div class="message"><h2>ГОТОВЫ К ГОНКЕ?</h2><p>Подключай друзей и нажимай «Начать гонку».</p></div>';
+ }
+ if(state.status==="finished"){
+  $("overlay").innerHTML='<div class="message"><h2>ФИНИШ!</h2><p>Гонка завершена. Результаты ниже.</p></div>';
+ }
+
+ renderPlayers(state.players);
+ renderWinners(state.winners);
+});
+
+socket.on("room-closed",()=>{
+ $("notice").textContent="Ведущий отключился. Создай новую комнату.";
+ $("createBtn").disabled=false;
+ $("startBtn").disabled=true;
+ $("newBtn").disabled=true;
+ $("roomCode").textContent="------";
+ $("qrBox").style.display="none";
+ $("joinLink").textContent="";
+ gameState=null;
+ roomCode=null;
+ created=false;
+});
+
+function renderPlayers(players){
+ const root=$("players");
+ root.replaceChildren();
+ if(!players.length){
+  root.innerHTML='<div style="color:#888;font-size:12px">Пока никого нет</div>';
+  return;
+ }
+ players.forEach((p,i)=>{
+  const row=document.createElement("div");
+  row.className="player";
+  const dot=document.createElement("i");
+  dot.className="dot";
+  dot.style.background=p.color;
+  dot.style.color=p.color;
+  const name=document.createElement("b");
+  name.textContent=p.name;
+  const number=document.createElement("span");
+  number.textContent="#"+(i+1);
+  row.append(dot,name,number);
+  root.append(row);
+ });
+}
+
+function renderWinners(winners){
+ const root=$("winners");
+ root.replaceChildren();
+ $("podium").style.display=winners&&winners.length?"block":"none";
+ if(!winners)return;
+ const medals=["🥇","🥈","🥉"];
+ winners.forEach(w=>{
+  const card=document.createElement("div");
+  card.className="winner";
+  const medal=document.createElement("div");
+  medal.className="medal";
+  medal.textContent=medals[w.place-1]||"🏁";
+  const name=document.createElement("strong");
+  name.textContent=w.name;
+  const score=document.createElement("small");
+  score.textContent="Результат: "+w.progress+"%";
+  card.append(medal,name,score);
+  root.append(card);
+ });
+}
+
+function resize(){
+ const rect=canvas.getBoundingClientRect();
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+ canvas.width=Math.max(1,Math.floor(rect.width*dpr));
+ canvas.height=Math.max(1,Math.floor(rect.height*dpr));
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener("resize",resize);
+resize();
+
+function roadCurve(t){
+ return Math.sin(t*2.1)*0.28+Math.sin(t*0.83+1.2)*0.22;
+}
+
+function drawBackground(w,h,time){
+ const sky=ctx.createLinearGradient(0,0,0,h);
+ sky.addColorStop(0,"#080718");
+ sky.addColorStop(.55,"#19113b");
+ sky.addColorStop(1,"#101020");
+ ctx.fillStyle=sky;
+ ctx.fillRect(0,0,w,h);
+
+ for(let i=0;i<65;i++){
+  const x=(i*173+31)%w;
+  const y=(i*67+18)%(h*.52);
+  ctx.fillStyle=i%3?"#a8cfff":"#ffb7f1";
+  ctx.globalAlpha=.25+.25*Math.sin(time*.001+i);
+  ctx.fillRect(x,y,2,2);
+ }
+ ctx.globalAlpha=1;
+
+ // Неоновые здания вдоль трассы
+ for(let side=0;side<2;side++){
+  for(let i=0;i<17;i++){
+   const depth=i/17;
+   const scale=.25+depth*1.1;
+   const bw=20+scale*30;
+   const bh=55+scale*110;
+   const x=side===0?w*(.02+depth*.17):w*(.98-depth*.17);
+   const y=h*.42-bh;
+   ctx.fillStyle=i%2?"#11112e":"#171333";
+   ctx.fillRect(x-bw/2,y,bw,bh);
+   ctx.strokeStyle=i%3?"#5b3bba":"#19cce9";
+   ctx.lineWidth=1;
+   ctx.strokeRect(x-bw/2,y,bw,bh);
+   for(let wy=y+10;wy<y+bh-5;wy+=12){
+    for(let wx=x-bw/2+6;wx<x+bw/2-4;wx+=10){
+     ctx.fillStyle=(Math.floor(wx+wy+i)%3===0)?"#ff55d8":"#38dfff";
+     ctx.globalAlpha=.5;
+     ctx.fillRect(wx,wy,3,5);
+    }
+   }
+   ctx.globalAlpha=1;
+  }
+ }
+}
+
+function roadPoint(depth,w,h,time){
+ const z=1-depth;
+ const curve=roadCurve(camera+z*2.7+time*.000025);
+ const center=w/2+curve*w*.55;
+ const half=(w*.045)+(z*z*w*.43);
+ const y=h*.32+depth*depth*h*.75;
+ return {center,half,y};
+}
+
+function drawRoad(w,h,time){
+ const steps=70;
+ for(let i=0;i<steps;i++){
+  const d1=i/steps,d2=(i+1)/steps;
+  const a=roadPoint(d1,w,h,time);
+  const b=roadPoint(d2,w,h,time);
+  const n=Math.floor((camera*80+i)/3)%2;
+  ctx.fillStyle=n?"#d62c83":"#35d9ef";
+  ctx.beginPath();
+  ctx.moveTo(a.center-a.half*1.13,a.y);
+  ctx.lineTo(a.center+a.half*1.13,a.y);
+  ctx.lineTo(b.center+b.half*1.13,b.y);
+  ctx.lineTo(b.center-b.half*1.13,b.y);
+  ctx.closePath();ctx.fill();
+
+  ctx.fillStyle=i%2?"#242638":"#202335";
+  ctx.beginPath();
+  ctx.moveTo(a.center-a.half,a.y);
+  ctx.lineTo(a.center+a.half,a.y);
+  ctx.lineTo(b.center+b.half,b.y);
+  ctx.lineTo(b.center-b.half,b.y);
+  ctx.closePath();ctx.fill();
+
+  // Белая дорожная разметка
+  if(Math.floor((camera*40+i)/5)%2===0){
+   ctx.strokeStyle="#e8faff";
+   ctx.globalAlpha=.75;
+   ctx.lineWidth=1+5*d2;
+   ctx.beginPath();
+   ctx.moveTo(a.center,a.y);
+   ctx.lineTo(b.center,b.y);
+   ctx.stroke();
+   ctx.globalAlpha=1;
+  }
+ }
+}
+
+function drawCar(x,y,size,color,isLeader,name){
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.scale(size,size);
+ ctx.shadowBlur=isLeader?24:12;
+ ctx.shadowColor=color;
+
+ // тень
+ ctx.fillStyle="#05050c";
+ ctx.beginPath();ctx.ellipse(0,8,25,10,0,0,Math.PI*2);ctx.fill();
+
+ // колёса
+ ctx.fillStyle="#08080d";
+ ctx.fillRect(-23,-10,9,24);
+ ctx.fillRect(14,-10,9,24);
+
+ // корпус спортивного автомобиля
+ ctx.fillStyle=color;
+ ctx.beginPath();
+ ctx.moveTo(-20,13);
+ ctx.lineTo(-17,-13);
+ ctx.lineTo(-10,-22);
+ ctx.lineTo(10,-22);
+ ctx.lineTo(18,-12);
+ ctx.lineTo(21,13);
+ ctx.lineTo(12,18);
+ ctx.lineTo(-12,18);
+ ctx.closePath();ctx.fill();
+
+ // стекло
+ ctx.fillStyle="#14273b";
+ ctx.beginPath();
+ ctx.moveTo(-12,-8);ctx.lineTo(-8,-17);
+ ctx.lineTo(8,-17);ctx.lineTo(13,-8);
+ ctx.closePath();ctx.fill();
+
+ // фары
+ ctx.fillStyle="#e9fbff";
+ ctx.fillRect(-16,8,7,3);
+ ctx.fillRect(9,8,7,3);
+ ctx.restore();
+
+ if(size>.55){
+  ctx.font="bold 11px Arial";
+  ctx.textAlign="center";
+  ctx.fillStyle="#fff";
+  ctx.shadowBlur=8;ctx.shadowColor="#000";
+  ctx.fillText(name||"ГОНЩИК",x,y-size*27);
+ }
+}
+
+function drawRace(time){
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ if(!w||!h)return;
+ drawBackground(w,h,time);
+
+ const players=gameState?.players||[];
+ const leader=players.reduce((best,p)=>!best||p.progress>best.progress?p:best,null);
+ if(leader)camera+=(leader.progress-camera)*.035;
+ drawRoad(w,h,time);
+
+ if(players.length){
+  const sorted=[...players].sort((a,b)=>a.progress-b.progress);
+  sorted.forEach(p=>{
+   const diff=(leader?.progress||0)-p.progress;
+   const depth=Math.max(.04,Math.min(.95,1-diff*2.8));
+   const point=roadPoint(depth,w,h,time);
+   const lane=((p.carId%5)-2)*point.half*.25;
+   const x=point.center+lane;
+   const size=.22+depth*.9;
+   drawCar(x,point.y-size*9,size,p.color,p.id===leader?.id,p.name);
+  });
+ }else{
+  const point=roadPoint(.83,w,h,time);
+  drawCar(point.center,point.y-8,1.1,"#27d7ff",true,"SCREAM RACE");
+ }
+}
+
+function animate(time){
+ drawRace(time);
+ requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
 </script>
 </body>
 </html>
