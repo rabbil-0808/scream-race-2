@@ -3,180 +3,317 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scream Race 2 — Игрок</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SCREAM RACE 3 — PLAYER</title>
+<script src="/socket.io/socket.io.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#070b18;color:white;font-family:Arial,sans-serif;text-align:center;padding:20px}
-.card{max-width:480px;margin:25px auto;background:#10182d;border:1px solid #28365c;border-radius:22px;padding:24px;box-shadow:0 15px 50px #0007}
-h1{font-size:27px}
-.neon{color:#32dfff}
-input{width:100%;padding:15px;border-radius:12px;border:1px solid #405078;background:#080f20;color:white;font-size:18px;margin:12px 0}
-button{width:100%;padding:17px;border:0;border-radius:13px;background:linear-gradient(90deg,#00c8ff,#7964ff);color:white;font-weight:bold;font-size:17px;margin-top:12px}
-button:disabled{opacity:.45}
-.car{font-size:75px;margin:20px}
-.bar{height:18px;background:#273452;border-radius:20px;overflow:hidden;margin:15px 0}
-.fill{height:100%;width:0;background:linear-gradient(90deg,#00d9ff,#b36bff);transition:width .15s}
-.muted{color:#91a0c4}
-#game{display:none}
-#message{margin:15px 0;color:#45dfff;overflow-wrap:anywhere}
+body{
+ margin:0;min-height:100vh;background:
+ radial-gradient(ellipse at top,#242052 0%,#0b0a19 65%);
+ color:white;font-family:Arial,sans-serif;
+}
+button,input{font:inherit}
+.app{max-width:520px;margin:auto;padding:20px 15px}
+.logo{text-align:center;font-size:27px;font-weight:1000;letter-spacing:2px;color:#38eaff;text-shadow:0 0 18px #00cfff;margin:14px 0 25px}
+.panel{background:#15132b;border:1px solid #45406c;border-radius:18px;padding:20px;box-shadow:0 15px 45px #0008}
+h2{font-size:17px;color:#4beaff;margin:0 0 16px}
+label{display:block;font-size:12px;color:#aaa6c8;margin:13px 0 6px}
+input{
+ width:100%;padding:14px;border-radius:10px;border:1px solid #49436f;
+ background:#090817;color:white;outline:none;font-size:17px;
+}
+input:focus{border-color:#39eaff}
+button{border:0;border-radius:11px;padding:14px;font-weight:900;cursor:pointer}
+.primary{background:#2ce2f5;color:#06131b;width:100%;margin-top:17px}
+.error{color:#ff7298;font-size:12px;margin-top:10px;min-height:18px}
+.hidden{display:none!important}
+.carlist{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:12px 0}
+.car{
+ height:65px;border:2px solid #45405f;background:#0a0918;
+ border-radius:12px;display:flex;align-items:center;justify-content:center;
+ font-size:27px;
+}
+.car.selected{border-color:#fff;box-shadow:0 0 14px #42eaff}
+.gameinfo{display:flex;justify-content:space-between;gap:8px;margin:15px 0}
+.stat{flex:1;text-align:center;padding:12px 5px;background:#0a0918;border-radius:10px}
+.stat small{display:block;color:#9993bb;font-size:10px;margin-bottom:6px}
+.stat strong{font-size:20px}
+.track{height:15px;background:#080714;border-radius:20px;overflow:hidden;margin:18px 0}
+.progress{height:100%;width:0;background:linear-gradient(90deg,#22dafa,#a36aff,#ff4f9a);transition:width .2s}
+.gas{
+ width:100%;height:145px;border-radius:18px;
+ background:linear-gradient(135deg,#fa347f,#a92cff);
+ color:white;font-size:23px;box-shadow:0 8px 0 #681c75;
+ touch-action:none;user-select:none;
+}
+.gas:active{transform:translateY(5px);box-shadow:0 3px 0 #681c75}
+.hint{text-align:center;color:#a7a1c7;font-size:12px;margin:15px 0}
+.voice{width:100%;background:#282343;color:#fff;margin-top:10px}
+.finish{text-align:center;padding:20px}
+.finish .cup{font-size:65px}
+.finish h2{font-size:24px}
 </style>
 </head>
 <body>
-<div class="card">
-<h1>SCREAM <span class="neon">RACE</span> 2</h1>
-<div class="muted">NEON CITY • MULTIPLAYER</div>
+<div class="app">
+ <div class="logo">🏁 SCREAM RACE 3</div>
 
-<div id="login">
-<p>Введи своё имя и код комнаты</p>
-<input id="name" maxlength="18" placeholder="Твоё имя">
-<input id="code" maxlength="6" placeholder="КОД КОМНАТЫ">
-<button id="join">ПОДКЛЮЧИТЬСЯ</button>
+ <section class="panel" id="joinPanel">
+  <h2>ПОДКЛЮЧЕНИЕ К ГОНКЕ</h2>
+  <label>ТВОЁ ИМЯ</label>
+  <input id="name" maxlength="18" placeholder="Например: Макс">
+  <label>КОД КОМНАТЫ</label>
+  <input id="code" maxlength="6" inputmode="numeric" placeholder="ШЕСТЬ ЦИФР">
+  <button class="primary" id="joinBtn">🚀 ВОЙТИ В ГОНКУ</button>
+  <div class="error" id="error"></div>
+ </section>
+
+ <section class="panel hidden" id="carPanel">
+  <h2>ВЫБЕРИ СВОЮ МАШИНУ</h2>
+  <div class="carlist" id="carList">
+   <button class="car selected" data-car="0">🏎️</button>
+   <button class="car" data-car="1">🚗</button>
+   <button class="car" data-car="2">🏎️</button>
+   <button class="car" data-car="3">🚙</button>
+  </div>
+  <p class="hint">Машина назначается автоматически при входе.</p>
+  <button class="primary" id="readyBtn">ГОТОВ К ЗАЕЗДУ</button>
+ </section>
+
+ <section class="panel hidden" id="racePanel">
+  <h2>🔥 ТВОЯ ГОНКА</h2>
+  <div class="gameinfo">
+   <div class="stat"><small>ТВОЁ МЕСТО</small><strong id="place">—</strong></div>
+   <div class="stat"><small>ПРОГРЕСС</small><strong id="percent">0%</strong></div>
+   <div class="stat"><small>ВРЕМЯ</small><strong id="time">60</strong></div>
+  </div>
+  <div class="track"><div class="progress" id="progress"></div></div>
+  <div class="hint" id="raceMessage">Жди начала гонки ведущим.</div>
+  <button class="gas" id="gas">УДЕРЖИВАЙ<br>ГАЗ 🚀</button>
+  <button class="voice" id="voice">🎤 УПРАВЛЕНИЕ ГОЛОСОМ</button>
+  <div class="hint">Удерживай кнопку газа или используй голос.</div>
+ </section>
+
+ <section class="panel hidden finish" id="finishPanel">
+  <div class="cup">🏆</div>
+  <h2>ГОНКА ЗАВЕРШЕНА!</h2>
+  <p id="finishPlace">Твоё место: —</p>
+  <p class="hint">Ожидай следующего заезда от ведущего.</p>
+ </section>
 </div>
 
-<div id="game">
-<div class="muted">ТВОЯ МАШИНА</div>
-<div class="car" id="car">🏎️</div>
-<h2 id="playerName">Игрок</h2>
-<div id="message">Ожидание начала гонки</div>
-<div class="muted">ТВОЙ ПРОГРЕСС</div>
-<div class="bar"><div class="fill" id="progress"></div></div>
-<h2 id="percent">0%</h2>
-<button id="mic">🎤 ВКЛЮЧИТЬ МИКРОФОН</button>
-<button id="boost" style="background:#263456">УДЕРЖИВАЙ ДЛЯ УСКОРЕНИЯ</button>
-</div>
-</div>
-
-<script src="/socket.io/socket.io.js"></script>
 <script>
-const socket = io();
-const $ = id => document.getElementById(id);
-const params = new URLSearchParams(location.search);
-let roomCode = (params.get("room") || "").toUpperCase();
-let playerId = "";
-let micStream = null;
-let audioContext = null;
-let analyser = null;
-let micActive = false;
-let holding = false;
-let raceActive = false;
-let lastSend = 0;
+const socket=io();
+const $=id=>document.getElementById(id);
 
-$("code").value = roomCode;
+let joined=false;
+let racing=false;
+let selectedCar=0;
+let holding=false;
+let power=0;
+let voiceActive=false;
+let recognition=null;
+let myId=null;
+let currentState=null;
 
-$("join").onclick = () => {
-  const name = $("name").value.trim();
-  roomCode = $("code").value.trim().toUpperCase();
+const panels=["joinPanel","carPanel","racePanel","finishPanel"];
+function showPanel(id){
+ panels.forEach(p=>$(p).classList.toggle("hidden",p!==id));
+}
 
-  if (!name || !roomCode) {
-    $("message").textContent = "Введи имя и код комнаты";
-    return;
+function setError(message){
+ $("error").textContent=message||"";
+}
+
+$("code").addEventListener("input",()=>{
+ $("code").value=$("code").value.replace(/\D/g,"").slice(0,6);
+});
+
+$("joinBtn").onclick=()=>{
+ const name=$("name").value.trim()||"Гонщик";
+ const code=$("code").value.trim();
+
+ if(code.length!==6){
+  setError("Введите шестизначный код комнаты.");
+  return;
+ }
+
+ setError("Подключаемся...");
+ $("joinBtn").disabled=true;
+
+ socket.emit("join-room",{name,code},result=>{
+  $("joinBtn").disabled=false;
+
+  if(!result||!result.ok){
+   setError(result?.error||"Не удалось войти в комнату.");
+   return;
   }
 
-  $("join").disabled = true;
-
-  socket.emit("join-room", {code:roomCode,name}, result => {
-    $("join").disabled = false;
-
-    if (!result || !result.ok) {
-      alert(result?.error || "Не удалось подключиться");
-      return;
-    }
-
-    playerId = result.player.id;
-    $("login").style.display = "none";
-    $("game").style.display = "block";
-    $("playerName").textContent = result.player.name;
-    $("car").style.color = result.player.color;
-    $("car").style.filter = "drop-shadow(0 0 18px " + result.player.color + ")";
-    $("message").textContent = "Ты в комнате " + roomCode;
+  joined=true;
+  myId=result.player.id;
+  selectedCar=result.player.carId;
+  $("carList").querySelectorAll(".car").forEach((button,i)=>{
+   button.classList.toggle("selected",i===selectedCar%4);
   });
+  showPanel("carPanel");
+ });
 };
 
-socket.on("connect", () => {
-  $("message").textContent = "Соединение с сервером установлено";
+$("carList").querySelectorAll(".car").forEach(button=>{
+ button.onclick=()=>{
+  selectedCar=Number(button.dataset.car);
+  $("carList").querySelectorAll(".car").forEach(b=>b.classList.remove("selected"));
+  button.classList.add("selected");
+ };
 });
 
-socket.on("connect_error", () => {
-  $("message").textContent = "Нет соединения. Обнови страницу.";
-});
-
-socket.on("state", state => {
-  if (!playerId) return;
-
-  const player = state.players.find(p => p.id === playerId);
-  if (!player) return;
-
-  raceActive = state.status === "racing";
-  $("progress").style.width = Math.round(player.progress * 100) + "%";
-  $("percent").textContent = Math.round(player.progress * 100) + "%";
-
-  if (state.status === "lobby") {
-    $("message").textContent = "Ожидание начала гонки";
-  } else if (state.status === "racing") {
-    $("message").textContent = "🏁 ГОНКА ИДЁТ! Кричи или удерживай кнопку!";
-  } else {
-    $("message").textContent = "🏆 ЗАЕЗД ЗАВЕРШЁН!";
-  }
-});
-
-$("boost").addEventListener("pointerdown", e => {
-  e.preventDefault();
-  holding = true;
-});
-["pointerup","pointercancel","pointerleave"].forEach(event => {
-  $("boost").addEventListener(event, () => holding = false);
-});
-
-$("mic").onclick = async () => {
-  try {
-    if (micActive) {
-      micStream.getTracks().forEach(track => track.stop());
-      micActive = false;
-      $("mic").textContent = "🎤 ВКЛЮЧИТЬ МИКРОФОН";
-      return;
-    }
-
-    micStream = await navigator.mediaDevices.getUserMedia({audio:true});
-    audioContext = new (window.AudioContext || window.webkitAudioContext)();
-    analyser = audioContext.createAnalyser();
-    analyser.fftSize = 512;
-    audioContext.createMediaStreamSource(micStream).connect(analyser);
-    micActive = true;
-    $("mic").textContent = "🎤 МИКРОФОН ВКЛЮЧЁН";
-  } catch (error) {
-    alert("Разреши доступ к микрофону в браузере.");
-  }
+$("readyBtn").onclick=()=>{
+ showPanel("racePanel");
+ $("raceMessage").textContent="Ты в комнате. Жди старта!";
 };
 
-setInterval(() => {
-  if (!playerId || !raceActive) return;
+socket.on("state",state=>{
+ currentState=state;
+ if(!joined)return;
 
-  let power = holding ? 1 : 0;
+ const me=state.players.find(p=>p.id===myId);
+ if(me){
+  const place=state.players.slice().sort((a,b)=>b.progress-a.progress).findIndex(p=>p.id===myId)+1;
+  $("place").textContent=place+" / "+state.players.length;
+  $("percent").textContent=Math.round(me.progress*100)+"%";
+  $("progress").style.width=(me.progress*100)+"%";
+  $("time").textContent=(state.remaining/1000).toFixed(1);
+ }
 
-  if (micActive && analyser) {
-    const data = new Uint8Array(analyser.fftSize);
-    analyser.getByteTimeDomainData(data);
-
-    let sum = 0;
-    for (const value of data) {
-      const sample = (value - 128) / 128;
-      sum += sample * sample;
-    }
-
-    const volume = Math.sqrt(sum / data.length);
-    power = Math.max(power, Math.min(1, Math.max(0, (volume - 0.025) * 9)));
+ if(state.status==="racing"){
+  racing=true;
+  showPanel("racePanel");
+  $("raceMessage").textContent="ГОНКА ИДЁТ! ЖМИ НА ГАЗ!";
+ }else if(state.status==="finished"){
+  racing=false;
+  holding=false;
+  power=0;
+  socket.emit("power",0);
+  showPanel("finishPanel");
+  const place=state.winners.find(w=>w.id===myId);
+  $("finishPlace").textContent=place
+   ?"Твоё место: "+place.place
+   :"Гонка завершена!";
+ }else{
+  racing=false;
+  holding=false;
+  power=0;
+  socket.emit("power",0);
+  if(joined && $("carPanel").classList.contains("hidden") && $("finishPanel").classList.contains("hidden")){
+   showPanel("racePanel");
+   $("raceMessage").textContent="Жди начала гонки ведущим.";
   }
+ }
+});
 
-  const now = Date.now();
-  if (now - lastSend >= 100) {
-    socket.emit("power", power);
-    lastSend = now;
+socket.on("room-closed",()=>{
+ joined=false;
+ racing=false;
+ holding=false;
+ power=0;
+ stopVoice();
+ showPanel("joinPanel");
+ setError("Комната закрыта ведущим. Введи новый код.");
+});
+
+function updatePower(){
+ if(!racing){
+  power=0;
+  socket.emit("power",0);
+  return;
+ }
+ power=holding?1:0;
+ socket.emit("power",power);
+}
+
+$("gas").addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ holding=true;
+ updatePower();
+});
+["pointerup","pointercancel","pointerleave"].forEach(event=>{
+ $("gas").addEventListener(event,()=>{
+  holding=false;
+  updatePower();
+ });
+});
+
+function startVoice(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+  $("raceMessage").textContent="Голосовое управление не поддерживается. Используй кнопку газа.";
+  return;
+ }
+ if(voiceActive){stopVoice();return;}
+
+ recognition=new SpeechRecognition();
+ recognition.lang="ru-RU";
+ recognition.continuous=true;
+ recognition.interimResults=true;
+
+ recognition.onresult=event=>{
+  let text="";
+  for(let i=event.resultIndex;i<event.results.length;i++){
+   text+=event.results[i][0].transcript.toLowerCase()+" ";
   }
-}, 50);
+  if(/газ|едь|впер[её]д|давай|быстрее/.test(text)){
+   holding=true;updatePower();
+  }
+  if(/стоп|стой|тормоз|хватит/.test(text)){
+   holding=false;updatePower();
+  }
+ };
+ recognition.onerror=()=>{
+  $("raceMessage").textContent="Ошибка микрофона. Проверь разрешение.";
+ };
+ recognition.onend=()=>{
+  if(voiceActive){
+   try{recognition.start()}catch(e){}
+  }
+ };
+ try{
+  recognition.start();
+  voiceActive=true;
+  $("voice").textContent="🔴 ВЫКЛЮЧИТЬ ГОЛОС";
+ }catch(e){
+  $("raceMessage").textContent="Не удалось включить микрофон.";
+ }
+}
 
-window.addEventListener("pagehide", () => {
-  if (micStream) micStream.getTracks().forEach(track => track.stop());
+function stopVoice(){
+ voiceActive=false;
+ if(recognition){
+  recognition.onend=null;
+  try{recognition.stop()}catch(e){}
+ }
+ recognition=null;
+ $("voice").textContent="🎤 УПРАВЛЕНИЕ ГОЛОСОМ";
+ holding=false;
+ updatePower();
+}
+
+$("voice").onclick=startVoice;
+
+window.addEventListener("blur",()=>{
+ holding=false;
+ updatePower();
+});
+
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden){
+  holding=false;
+  updatePower();
+ }
+});
+
+window.addEventListener("beforeunload",()=>{
+ socket.emit("power",0);
 });
 </script>
 </body>
