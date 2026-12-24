@@ -4,69 +4,74 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SCREAM RACE 3</title>
+<title>SCREAM RACE 2</title>
 <script src="/socket.io/socket.io.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#070713;color:white;font-family:Arial,sans-serif}
-button{border:0;border-radius:12px;padding:13px;font-weight:900;cursor:pointer}
-.app{max-width:1500px;margin:auto;padding:15px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.logo{font-size:26px;font-weight:1000;color:#39eaff;letter-spacing:2px;text-shadow:0 0 20px #00dfff}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px}
-.game,.panel{background:#111126;border:1px solid #39365f;border-radius:17px;overflow:hidden}
-.game{position:relative}
+body{margin:0;background:#090718;color:white;font-family:Arial,sans-serif}
+button{border:0;border-radius:12px;padding:14px;font-weight:900;cursor:pointer}
+.app{max-width:1500px;margin:auto;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.logo{font-size:25px;font-weight:1000;letter-spacing:2px;color:#37eaff;text-shadow:0 0 18px #00dfff}
+.connection{font-size:12px;color:#65efad}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:13px}
+.game{position:relative;overflow:hidden;border:1px solid #514477;border-radius:17px;background:#100d27}
 canvas{display:block;width:100%;height:620px}
 .hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none}
-.hud div{background:#080817e8;border:1px solid #47416c;padding:10px 14px;border-radius:10px}
-.hud small{display:block;color:#aaa;font-size:10px;margin-bottom:5px}
-.hud strong{font-size:20px}
-.panel{padding:16px}
-h3{font-size:14px;color:#4beaff;margin:0 0 12px}
-.code{font-size:34px;font-weight:1000;letter-spacing:6px;text-align:center;padding:13px;background:#080817;border-radius:10px}
-.qr{text-align:center;display:none;margin:12px 0}
-.qr img{width:145px;height:145px;background:white;padding:5px;border-radius:8px}
+.hudbox{background:#090817e8;border:1px solid #514477;border-radius:10px;padding:9px 13px}
+.hudbox small{display:block;color:#aaa;font-size:10px;margin-bottom:5px}
+.hudbox strong{font-size:19px}
+.panel{background:#14112b;border:1px solid #46406e;border-radius:16px;padding:15px}
+h3{color:#42eaff;font-size:14px;margin:0 0 12px}
+.code{background:#080718;border-radius:10px;padding:12px;text-align:center;font-size:33px;font-weight:1000;letter-spacing:5px}
+.qr{display:none;text-align:center;margin:12px 0}
+.qr img{width:140px;height:140px;background:white;padding:5px;border-radius:8px}
 button{width:100%;margin:5px 0}
-.blue{background:#2be1f3;color:#06131a}
-.dark{background:#30294e;color:white}
-.green{background:#56efa5;color:#06180e}
-button:disabled{opacity:.35}
-#players{display:grid;gap:6px;max-height:245px;overflow:auto}
-.player{display:flex;align-items:center;gap:8px;background:#090918;padding:9px;border-radius:9px;font-size:13px}
-.dot{width:11px;height:11px;border-radius:50%}
-#notice{font-size:12px;color:#ff8aa9;min-height:20px}
+.blue{background:linear-gradient(90deg,#21e2ff,#7b62ff);color:#09091b}
+.green{background:#5af0a8;color:#07150d}
+.dark{background:#39305d;color:white}
+button:disabled{opacity:.35;cursor:not-allowed}
+#notice{font-size:12px;color:#ff91a9;min-height:20px}
 #link{font-size:11px;color:#aaa;overflow-wrap:anywhere}
-#countdown{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#070716aa;font-size:125px;font-weight:1000;color:white;text-shadow:0 0 35px #35eaff;z-index:5}
-#countdown.pop{animation:pop .85s ease}
-@keyframes pop{0%{transform:scale(.2);opacity:0}40%{transform:scale(1.3);opacity:1}100%{transform:scale(1);opacity:1}}
-#podium{display:none;text-align:center;padding:18px;margin-top:14px;background:#17132c;border:1px solid #514477;border-radius:15px}
+#players{display:grid;gap:6px;max-height:245px;overflow:auto}
+.player{display:flex;align-items:center;gap:8px;background:#090819;padding:9px;border-radius:9px;font-size:12px}
+.dot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+#countdown{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#070716a8;font-size:120px;font-weight:1000;color:white;text-shadow:0 0 35px #35eaff;z-index:5}
+#countdown.pop{animation:pop .8s ease}
+@keyframes pop{0%{transform:scale(.2);opacity:0}45%{transform:scale(1.25);opacity:1}100%{transform:scale(1);opacity:1}}
+#podium{display:none;text-align:center;padding:18px;margin-top:13px;background:#19132e;border:1px solid #66508d;border-radius:15px}
 #podium h2{color:#ffe17b}
 .winners{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
-.winner{background:#090918;border:1px solid #514477;border-radius:12px;padding:15px;min-width:110px}
-.winner b{display:block;margin:8px 0}
-@media(max-width:800px){.layout{grid-template-columns:1fr}canvas{height:490px}.app{padding:9px}.logo{font-size:20px}}
+.winner{background:#090819;border:1px solid #514477;border-radius:12px;padding:15px;min-width:110px}
+.winner b{display:block;margin:7px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.app{padding:8px}canvas{height:510px}.logo{font-size:19px}.hudbox{padding:7px}.hudbox strong{font-size:15px}}
 </style>
 </head>
 <body>
 <div class="app">
-<header><div class="logo">🏁 SCREAM RACE 3</div><div id="connection">Подключение...</div></header>
+<header>
+ <div class="logo">🏁 SCREAM RACE 2</div>
+ <div class="connection" id="connection">● ПОДКЛЮЧЕНИЕ</div>
+</header>
+
 <div class="layout">
 <section>
  <div class="game">
   <canvas id="track"></canvas>
   <div class="hud">
-   <div><small>ВРЕМЯ</small><strong id="timer">108</strong></div>
-   <div><small>ИГРОКИ</small><strong id="count">0</strong></div>
-   <div><small>СТАТУС</small><strong id="status">ЛОББИ</strong></div>
+   <div class="hudbox"><small>ВРЕМЯ</small><strong id="timer">108.0</strong></div>
+   <div class="hudbox"><small>ИГРОКИ</small><strong id="count">0</strong></div>
+   <div class="hudbox"><small>СОСТОЯНИЕ</small><strong id="status">ЛОББИ</strong></div>
   </div>
   <div id="countdown">3</div>
  </div>
- <div id="podium"><h2>🏆 ПОБЕДИТЕЛИ</h2><div class="winners" id="winners"></div></div>
+ <div id="podium"><h2>🏆 ФИНИШ! ПОБЕДИТЕЛИ</h2><div class="winners" id="winners"></div></div>
 </section>
+
 <aside class="panel">
- <h3>КОМНАТА ДЛЯ ИГРОКОВ</h3>
+ <h3>КОМНАТА ИГРОКОВ</h3>
  <div class="code" id="code">------</div>
- <div class="qr" id="qr"><img id="qrimg" alt="QR-код"><p style="font-size:11px;color:#aaa">Сканируй для входа</p></div>
+ <div class="qr" id="qr"><img id="qrimg" alt="QR-код"><p style="font-size:11px;color:#aaa">Отсканируй для входа</p></div>
  <button class="blue" id="create">＋ СОЗДАТЬ КОМНАТУ</button>
  <button class="dark" id="start" disabled>🏁 НАЧАТЬ ГОНКУ</button>
  <button class="green" id="again" disabled>↻ НОВЫЙ ЗАЕЗД</button>
@@ -81,21 +86,31 @@ button:disabled{opacity:.35}
 <script>
 const socket=io(),$=id=>document.getElementById(id);
 const canvas=$("track"),ctx=canvas.getContext("2d");
-let state=null,shownCountdown=-1,particles=[],lastT=0,scroll=0;
+let state=null,lastTime=0,worldTime=0,particles=[],shownCount="";
+let width=0,height=0,dpr=1;
 
 function resize(){
- const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
- canvas.width=r.width*d;canvas.height=r.height*d;
- ctx.setTransform(d,0,0,d,0,0);
+ const r=canvas.getBoundingClientRect();
+ dpr=Math.min(devicePixelRatio||1,2);
+ width=r.width;height=r.height;
+ canvas.width=width*dpr;canvas.height=height*dpr;
+ ctx.setTransform(dpr,0,0,dpr,0,0);
 }
-addEventListener("resize",resize);resize();
+addEventListener("resize",resize);
+resize();
 
-socket.on("connect",()=>{$("connection").textContent="● ПОДКЛЮЧЕНО";$("connection").style.color="#62efa5"});
-socket.on("disconnect",()=>{$("connection").textContent="● НЕТ СОЕДИНЕНИЯ"});
+socket.on("connect",()=>{
+ $("connection").textContent="● ПОДКЛЮЧЕНО";
+ $("connection").style.color="#65efad";
+});
+socket.on("disconnect",()=>{
+ $("connection").textContent="● НЕТ СОЕДИНЕНИЯ";
+ $("connection").style.color="#ff779c";
+});
 
 $("create").onclick=()=>{
  socket.emit("create-room",{},r=>{
-  if(!r?.ok){$("notice").textContent="Не удалось создать комнату";return}
+  if(!r?.ok){$("notice").textContent="Не удалось создать комнату";return;}
   $("code").textContent=r.code;
   const url=location.origin+r.joinUrl;
   $("link").textContent=url;
@@ -113,36 +128,48 @@ socket.on("state",s=>{
  $("count").textContent=s.players.length;
  $("total").textContent=s.players.length;
  $("timer").textContent=(s.remaining/1000).toFixed(1);
- $("status").textContent=s.status==="lobby"?"ЛОББИ":s.status==="countdown"?"СТАРТ":s.status==="racing"?"ГОНКА":"ФИНИШ";
+ $("status").textContent=({
+  lobby:"ЛОББИ",countdown:"СТАРТ",racing:"ГОНКА",finished:"ФИНИШ"
+ })[s.status]||s.status;
+
  $("start").disabled=s.status!=="lobby"||!s.players.length;
  $("again").disabled=s.status!=="finished";
- renderPlayers(s.players);renderWinners(s.winners);
 
- if(s.status==="countdown"&&s.countdown!==shownCountdown){
-  shownCountdown=s.countdown;showCount(String(s.countdown));
- }else if(s.status==="racing"&&shownCountdown!==0){
-  shownCountdown=0;showCount("СТАРТ!");
- }else if(s.status==="lobby"||s.status==="finished"){
-  $("countdown").style.display="none";shownCountdown=-1;
+ renderPlayers(s.players);
+ renderWinners(s.winners);
+
+ if(s.status==="countdown"&&s.countdown>0){
+  if(shownCount!==String(s.countdown)){
+   shownCount=String(s.countdown);showCount(shownCount);
+  }
+ }else if(s.status==="racing"){
+  if(shownCount!=="GO"){shownCount="GO";showCount("СТАРТ!");}
+ }else{
+  shownCount="";
+  $("countdown").style.display="none";
  }
 });
 
-function showCount(t){
- const el=$("countdown");el.textContent=t;el.style.display="flex";
+function showCount(value){
+ const el=$("countdown");
+ el.textContent=value;el.style.display="flex";
  el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");
- setTimeout(()=>{if(el.textContent===t)el.style.display="none"},850);
+ setTimeout(()=>{if(el.textContent===value)el.style.display="none";},850);
 }
-function renderPlayers(list){
+
+function renderPlayers(players){
  const root=$("players");root.replaceChildren();
- if(!list.length){root.textContent="Ожидание игроков...";return}
- list.forEach((p,i)=>{
+ if(!players.length){root.textContent="Ожидание игроков...";return;}
+ const sorted=[...players].sort((a,b)=>b.progress-a.progress);
+ sorted.forEach((p,i)=>{
   const row=document.createElement("div");row.className="player";
   const dot=document.createElement("i");dot.className="dot";dot.style.background=p.color;
   const name=document.createElement("b");name.textContent=p.name;
-  const pos=document.createElement("span");pos.style.marginLeft="auto";pos.textContent="#"+(i+1);
-  row.append(dot,name,pos);root.append(row);
+  const place=document.createElement("span");place.style.marginLeft="auto";place.textContent="#"+(i+1);
+  row.append(dot,name,place);root.append(row);
  });
 }
+
 function renderWinners(list){
  $("podium").style.display=list?.length?"block":"none";
  const root=$("winners");root.replaceChildren();
@@ -154,193 +181,266 @@ function renderWinners(list){
   box.append(medal,name,score);root.append(box);
  });
 }
+
 socket.on("room-closed",()=>{
- $("notice").textContent="Ведущий отключился. Создай комнату снова.";
+ $("notice").textContent="Комната закрыта ведущим.";
  $("create").disabled=false;$("start").disabled=true;$("again").disabled=true;
  $("qr").style.display="none";$("code").textContent="------";state=null;
 });
 
-function glow(color,blur){
- ctx.shadowColor=color;ctx.shadowBlur=blur;
+function gradient(y1,y2,stops){
+ const g=ctx.createLinearGradient(0,y1,0,y2);
+ stops.forEach(s=>g.addColorStop(s[0],s[1]));
+ return g;
 }
-function drawCity(w,h,t){
- const sky=ctx.createLinearGradient(0,0,0,h);
- sky.addColorStop(0,"#08091f");sky.addColorStop(.7,"#171338");sky.addColorStop(1,"#090918");
- ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
 
- for(let i=0;i<65;i++){
-  const x=(i*137+scroll*.12)%w,y=(i*53)%(h*.43);
-  ctx.fillStyle=i%2?"#41dfff":"#f55bdf";
-  ctx.globalAlpha=.25+.25*Math.sin(t*.002+i);
+function drawSky(t){
+ const sky=gradient(0,height*.65,[
+  [0,"#090b27"],[.55,"#25204c"],[1,"#64274d"]
+ ]);
+ ctx.fillStyle=sky;ctx.fillRect(0,0,width,height*.67);
+
+ // Звёзды и неоновое свечение
+ for(let i=0;i<70;i++){
+  const x=(i*137)%width,y=(i*53)%(height*.43);
+  ctx.globalAlpha=.35+.35*Math.sin(t*.001+i);
+  ctx.fillStyle=i%2?"#4ceaff":"#ff73d8";
   ctx.fillRect(x,y,2,2);
  }
  ctx.globalAlpha=1;
+}
 
- // Городские небоскрёбы с движущимися огнями
- for(let i=0;i<30;i++){
-  const bw=22+(i%4)*12,bh=55+(i*31)%135;
-  const x=((i*83-scroll*.23)%(w+80)+w+80)%(w+80)-35;
-  const y=h*.55-bh;
-  ctx.fillStyle=i%2?"#171638":"#11132c";
+function drawBuildings(t){
+ const base=height*.65;
+ for(let i=0;i<27;i++){
+  const bw=27+(i%4)*14,bh=65+(i*37)%135;
+  const x=((i*89-worldTime*.025)%(width+90)+width+90)%(width+90)-45;
+  const y=base-bh;
+  ctx.fillStyle=i%2?"#151633":"#202044";
   ctx.fillRect(x,y,bw,bh);
-  ctx.strokeStyle=i%2?"#3d42a3":"#236a88";
+  ctx.strokeStyle=i%2?"#3d5b9e":"#a23d94";
   ctx.strokeRect(x,y,bw,bh);
-  for(let yy=y+10;yy<y+bh-5;yy+=13){
-   for(let xx=x+6;xx<x+bw-3;xx+=10){
-    ctx.fillStyle=(i+Math.floor(yy+xx))%3?"#27dfff":"#f64acb";
-    ctx.globalAlpha=.5+.3*Math.sin(t*.004+i+yy);
-    ctx.fillRect(xx,yy,3,5);
+  for(let yy=y+10;yy<base-8;yy+=14){
+   for(let xx=x+6;xx<x+bw-4;xx+=11){
+    ctx.globalAlpha=.45+.4*Math.sin(t*.003+i+xx);
+    ctx.fillStyle=(i+Math.floor(xx))%3?"#31ddff":"#ff59c7";
+    ctx.fillRect(xx,yy,4,6);
    }
   }
   ctx.globalAlpha=1;
  }
 }
-function drawRoad(w,h,t){
- const y=h*.65,rh=h*.29;
- // Нижняя часть дороги
- const road=ctx.createLinearGradient(0,y,0,y+rh);
- road.addColorStop(0,"#30374b");road.addColorStop(.2,"#171c2d");road.addColorStop(1,"#252a3c");
- ctx.fillStyle=road;ctx.fillRect(0,y,w,rh);
 
- // Светящиеся бордюры
- glow("#20dfff",18);ctx.fillStyle="#24dfff";ctx.fillRect(0,y-4,w,4);
- glow("#ff37bc",15);ctx.fillStyle="#ff37bc";ctx.fillRect(0,y+rh,w,4);
+function drawBatkenLandmarks(t){
+ const base=height*.65;
+ const landmarks=[
+  {x:width*.16,type:"stela"},
+  {x:width*.43,type:"monument"},
+  {x:width*.74,type:"mountains"}
+ ];
+ landmarks.forEach((o,i)=>{
+  const x=((o.x-worldTime*.012)%(width+300)+width+300)%(width+300)-100;
+  if(o.type==="stela"){
+   ctx.fillStyle="#d9d7e4";
+   ctx.beginPath();ctx.moveTo(x,base-5);ctx.lineTo(x+9,base-92);ctx.lineTo(x+35,base-92);ctx.lineTo(x+45,base-5);ctx.fill();
+   ctx.fillStyle="#ff4a75";ctx.font="bold 11px Arial";ctx.textAlign="center";
+   ctx.fillText("БАТКЕН",x+23,base-53);
+   ctx.fillStyle="#77758f";ctx.fillRect(x-9,base-8,63,9);
+  }
+  if(o.type==="monument"){
+   ctx.fillStyle="#6d4a43";ctx.fillRect(x,base-55,48,55);
+   ctx.fillStyle="#a9a0a1";ctx.fillRect(x-7,base-60,62,8);
+   ctx.fillStyle="#c5a38a";
+   ctx.beginPath();ctx.arc(x+24,base-76,10,0,Math.PI*2);ctx.fill();
+   ctx.fillRect(x+17,base-68,14,20);
+   ctx.fillStyle="#f1c45b";ctx.fillRect(x+5,base-54,38,3);
+  }
+  if(o.type==="mountains"){
+   ctx.fillStyle="#5b638a";
+   ctx.beginPath();ctx.moveTo(x-40,base-5);ctx.lineTo(x+55,base-120);ctx.lineTo(x+155,base-5);ctx.fill();
+   ctx.fillStyle="#dce9fa";
+   ctx.beginPath();ctx.moveTo(x+55,base-120);ctx.lineTo(x+36,base-94);ctx.lineTo(x+72,base-100);ctx.fill();
+   ctx.fillStyle="#b63c6b";
+   ctx.beginPath();ctx.moveTo(x+15,base-8);ctx.lineTo(x+30,base-35);ctx.lineTo(x+45,base-8);ctx.fill();
+   ctx.fillStyle="#ff8caa";
+   ctx.beginPath();ctx.arc(x+30,base-34,5,0,7);ctx.fill();
+   ctx.font="bold 11px Arial";ctx.fillStyle="#ffd4e6";
+   ctx.fillText("АЙГҮЛ-ТАШ",x+55,base-12);
+  }
+ });
+}
+
+function drawRoad(t){
+ const y=height*.65,rh=height*.30;
+ ctx.fillStyle=gradient(y,y+rh,[[0,"#35374d"],[.5,"#191b30"],[1,"#303248"]]);
+ ctx.fillRect(0,y,width,rh);
+
+ // Полосы трассы
+ for(let i=0;i<5;i++){
+  const yy=y+rh*(i+.5)/5;
+  ctx.strokeStyle=i===0||i===4?"#35dfff":"#66677c";
+  ctx.lineWidth=i===0||i===4?3:1;
+  ctx.setLineDash(i===0||i===4?[]:[20,20]);
+  ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(width,yy);ctx.stroke();
+ }
+ ctx.setLineDash([]);
+
+ // Неоновые края
+ ctx.shadowColor="#23eaff";ctx.shadowBlur=17;
+ ctx.fillStyle="#23eaff";ctx.fillRect(0,y-3,width,3);
+ ctx.shadowColor="#fa4bc6";ctx.fillStyle="#fa4bc6";ctx.fillRect(0,y+rh,width,3);
  ctx.shadowBlur=0;
 
- // Разделительные линии и текстура движения
- const shift=(t*.48)%100;
- for(let x=-100;x<w+100;x+=100){
-  const xx=x-shift;
-  ctx.fillStyle="#effaff";ctx.globalAlpha=.8;
-  ctx.fillRect(xx,y+rh*.5-3,55,6);
-  ctx.globalAlpha=.22;
-  ctx.fillStyle="#7b8ba8";
-  ctx.fillRect(xx+20,y+18,35,2);
+ // Движущаяся разметка
+ const shift=(t*.13)%100;
+ for(let x=-100;x<width+100;x+=100){
+  ctx.fillStyle="#e8f7ff";
+  ctx.globalAlpha=.7;
+  ctx.fillRect(x-shift,y+rh*.5-2,48,4);
  }
  ctx.globalAlpha=1;
+}
 
- // Световые полосы вдоль дороги
- for(let i=0;i<18;i++){
-  const x=(i*97-t*.8)%(w+100);
-  glow(i%2?"#28dfff":"#ff36c4",12);
-  ctx.fillStyle=i%2?"#28dfff":"#ff36c4";
-  ctx.fillRect((x+w+100)%(w+100),y+rh-13,25,3);
+function drawFinishLine(){
+ const x=width-48,y=height*.13,h=height*.82;
+ ctx.fillStyle="#f4f5ff";
+ ctx.fillRect(x,y,18,h);
+ for(let yy=0;yy<h;yy+=18){
+  for(let xx=0;xx<36;xx+=18){
+   if((Math.floor(yy/18)+Math.floor(xx/18))%2===0){
+    ctx.fillStyle="#09091a";
+   }else ctx.fillStyle="#fff";
+   ctx.fillRect(x+xx,y+yy,18,18);
+  }
  }
- ctx.shadowBlur=0;
-
- // Финишная арка
- const fx=w-28;
  ctx.fillStyle="#fff";
- for(let yy=y;yy<y+rh;yy+=16){
-  for(let xx=fx;xx<fx+12;xx+=12){
-   if(((yy-y)/16+(xx-fx)/12)%2===0)ctx.fillRect(xx,yy,12,16);
+ ctx.font="bold 18px Arial";
+ ctx.textAlign="center";
+ ctx.shadowColor="#ffec75";ctx.shadowBlur=18;
+ ctx.fillText("ФИНИШ",x+10,y-12);
+ ctx.shadowBlur=0;
+}
+
+function drawVehicle(p,x,y,place,t){
+ const flying=["plane","helicopter","rocket"].includes(p.vehicle);
+ const scale=Math.max(.65,Math.min(1,width/900));
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+
+ // Тень и подсветка
+ ctx.fillStyle="#0009";ctx.beginPath();ctx.ellipse(0,18,38,7,0,0,7);ctx.fill();
+ ctx.shadowColor=p.color;ctx.shadowBlur=17;
+ ctx.fillStyle=p.color;
+
+ const v=p.vehicle||"sportcar";
+
+ if(v==="plane"){
+  ctx.beginPath();ctx.moveTo(-43,0);ctx.lineTo(-9,-5);ctx.lineTo(-1,-23);
+  ctx.lineTo(8,-23);ctx.lineTo(12,-5);ctx.lineTo(42,0);
+  ctx.lineTo(12,7);ctx.lineTo(6,20);ctx.lineTo(-3,20);ctx.lineTo(-10,7);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#fff";ctx.fillRect(15,-2,10,3);
+ }else if(v==="helicopter"){
+  ctx.beginPath();ctx.ellipse(0,2,28,12,0,0,7);ctx.fill();
+  ctx.fillRect(-3,-10,6,10);ctx.fillRect(-36,-15,72,3);
+  ctx.fillRect(-37,2,10,4);ctx.fillRect(22,2,22,3);
+  ctx.fillRect(-10,13,20,3);
+ }else if(v==="rocket"){
+  ctx.beginPath();ctx.moveTo(45,0);ctx.lineTo(20,-12);ctx.lineTo(-30,-12);
+  ctx.lineTo(-40,0);ctx.lineTo(-30,12);ctx.lineTo(20,12);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(-38,-8);ctx.lineTo(-51,-18);ctx.lineTo(-48,0);ctx.lineTo(-51,18);ctx.lineTo(-38,8);ctx.fill();
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(12,0,5,0,7);ctx.fill();
+ }else{
+  if(v==="sportcar"||v==="racecar"||v==="suv"||v==="firetruck"){
+   ctx.beginPath();
+   ctx.moveTo(-40,8);ctx.lineTo(-36,-8);ctx.lineTo(-20,-13);
+   ctx.lineTo(-10,-27);ctx.lineTo(15,-27);ctx.lineTo(30,-12);
+   ctx.lineTo(42,-7);ctx.lineTo(46,8);ctx.closePath();ctx.fill();
+   ctx.fillStyle="#101a35";
+   ctx.beginPath();ctx.moveTo(-10,-16);ctx.lineTo(-5,-24);ctx.lineTo(12,-24);ctx.lineTo(23,-13);ctx.fill();
+   if(v==="firetruck"){ctx.fillStyle="#ffe9d0";ctx.fillRect(-10,-39,34,12);ctx.fillStyle="#ffdf4e";ctx.fillRect(0,-42,15,4);}
+   if(v==="suv"){ctx.fillStyle="#26314b";ctx.fillRect(-15,-30,31,5);}
+   if(v==="racecar"){ctx.fillStyle="#fff";ctx.fillRect(-2,-25,5,33);}
+   ctx.fillStyle="#090912";
+   ctx.beginPath();ctx.arc(-25,9,9,0,7);ctx.arc(26,9,9,0,7);ctx.fill();
+   ctx.fillStyle="#c6faff";
+   ctx.beginPath();ctx.arc(-25,9,4,0,7);ctx.arc(26,9,4,0,7);ctx.fill();
+   ctx.fillStyle="#fff";ctx.fillRect(38,-4,6,4);
+  }else if(v==="tank"){
+   ctx.fillRect(-34,-10,68,22);
+   ctx.fillStyle="#171a25";ctx.fillRect(-39,8,78,9);
+   ctx.fillStyle="#b8c6aa";ctx.beginPath();ctx.arc(0,-12,14,0,7);ctx.fill();
+   ctx.fillRect(4,-17,40,4);
+   ctx.fillStyle="#111";ctx.fillRect(-32,11,64,3);
+  }else if(v==="crane"){
+   ctx.fillRect(-31,-4,60,16);
+   ctx.fillStyle="#111";ctx.fillRect(-25,10,13,8);ctx.fillRect(15,10,13,8);
+   ctx.strokeStyle="#ffdf5b";ctx.lineWidth=5;
+   ctx.beginPath();ctx.moveTo(-12,-5);ctx.lineTo(-12,-35);ctx.lineTo(33,-35);ctx.stroke();
+   ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(30,-35);ctx.lineTo(30,-12);ctx.stroke();
+   ctx.fillStyle="#ffe16a";ctx.fillRect(25,-13,10,8);
   }
  }
-}
-function spawnParticles(x,y,color,place){
- for(let i=0;i<(place===1?5:place===2?4:place===3?3:place===4?2:0);i++){
-  particles.push({
-   x,y:y+(Math.random()-.5)*12,
-   vx:-1-Math.random()*3,vy:(Math.random()-.5)*1.8,
-   life:1,size:3+Math.random()*7,
-   color:place===1?"#27dfff":place===2?"#ffe14c":place===3?"#ff394b":"#a5a8b8",
-   smoke:place===4
-  });
- }
-}
-function drawParticles(dt){
- for(let i=particles.length-1;i>=0;i--){
-  const p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;
-  p.life-=dt*.0017;p.size+=dt*.004;
-  ctx.globalAlpha=Math.max(0,p.life);
-  if(p.smoke){
-   ctx.fillStyle="#aeb4c5";ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,7);ctx.fill();
-  }else{
-   glow(p.color,18);
-   ctx.fillStyle=p.color;ctx.beginPath();ctx.ellipse(p.x,p.y,p.size*1.5,p.size*.55,-.2,0,7);ctx.fill();
-   ctx.shadowBlur=0;
+ ctx.shadowBlur=0;
+
+ if(place===1||place===2||place===3||place===4){
+  const colors={1:"#28dfff",2:"#ffdf45",3:"#ff394e",4:"#b7bac8"};
+  for(let i=0;i<3;i++){
+   particles.push({
+    x:x-35*scale,y:y+(Math.random()-.5)*13,
+    vx:-1.5-Math.random()*2,vy:(Math.random()-.5)*1.8,
+    life:.8,size:3+Math.random()*5,color:colors[place]
+   });
   }
-  if(p.life<=0)particles.splice(i,1);
  }
- ctx.globalAlpha=1;
-}
-function drawCar(p,x,y,place,t){
- const scale=Math.min(1,canvas.clientWidth/700);
- const s=scale*1.12;
- ctx.save();ctx.translate(x,y);ctx.scale(s,s);
-
- // Тень под машиной
- ctx.fillStyle="#0009";ctx.beginPath();ctx.ellipse(0,20,55,10,0,0,7);ctx.fill();
-
- // Свет под кузовом
- glow(p.color,22);ctx.fillStyle=p.color;
- ctx.globalAlpha=.35;ctx.fillRect(-40,10,82,5);ctx.globalAlpha=1;ctx.shadowBlur=0;
-
- // Колёса и диски
- for(const wx of [-29,28]){
-  ctx.fillStyle="#080911";ctx.beginPath();ctx.roundRect(wx-9,4,18,23,5);ctx.fill();
-  ctx.strokeStyle="#b5c8dc";ctx.lineWidth=2;ctx.stroke();
-  ctx.fillStyle="#45dfff";ctx.beginPath();ctx.arc(wx,15,4,0,7);ctx.fill();
- }
-
- // Агрессивный спортивный кузов
- glow(p.color,15);ctx.fillStyle=p.color;
- ctx.beginPath();
- ctx.moveTo(-48,5);ctx.lineTo(-43,-9);ctx.lineTo(-28,-14);
- ctx.lineTo(-13,-30);ctx.lineTo(17,-30);ctx.lineTo(34,-13);
- ctx.lineTo(48,-8);ctx.lineTo(52,5);ctx.lineTo(43,12);
- ctx.lineTo(-42,12);ctx.closePath();ctx.fill();
-
- // Спойлер
- ctx.fillStyle="#151727";ctx.fillRect(-46,-13,13,4);
- ctx.fillRect(-43,-17,4,8);
-
- // Кабина и стекло
- ctx.fillStyle="#101a36";
- ctx.beginPath();ctx.moveTo(-15,-17);ctx.lineTo(-8,-26);
- ctx.lineTo(14,-26);ctx.lineTo(25,-14);ctx.lineTo(-15,-14);ctx.fill();
- ctx.strokeStyle="#7ceeff";ctx.lineWidth=1.5;ctx.stroke();
-
- // Фары и задние фонари
- glow("#ffffff",12);ctx.fillStyle="#fff";
- ctx.fillRect(40,-4,7,4);ctx.shadowBlur=0;
- ctx.fillStyle="#ff294f";ctx.fillRect(-48,-4,6,5);
-
- // Полосы на капоте
- ctx.strokeStyle="#ffffffaa";ctx.lineWidth=2;
- ctx.beginPath();ctx.moveTo(30,-10);ctx.lineTo(43,-7);ctx.stroke();
-
  ctx.restore();
 
- if(place<=4)spawnParticles(x-48*s,y+7, p.color,place);
- ctx.font="bold 12px Arial";ctx.textAlign="center";ctx.fillStyle="#fff";
- ctx.shadowColor="#000";ctx.shadowBlur=7;
- ctx.fillText(p.name,x,y-35*s);ctx.shadowBlur=0;
+ ctx.textAlign="center";ctx.font="bold 11px Arial";
+ ctx.fillStyle="#fff";ctx.shadowColor="#000";ctx.shadowBlur=7;
+ ctx.fillText(p.name,x,y-30*scale);ctx.shadowBlur=0;
 }
-function draw(t){
- const w=canvas.clientWidth,h=canvas.clientHeight;
- if(!w||!h)return;
- const dt=Math.min(40,t-lastT||16);lastT=t;
- scroll+=dt*.055;
- drawCity(w,h,t);drawRoad(w,h,t);
+
+function drawParticles(dt){
+ for(let i=particles.length-1;i>=0;i--){
+  const p=particles[i];
+  p.x+=p.vx*dt*.06;p.y+=p.vy*dt*.06;p.life-=dt*.0014;
+  ctx.globalAlpha=Math.max(0,p.life);
+  ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=15;
+  ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,7);ctx.fill();
+  if(p.life<=0)particles.splice(i,1);
+ }
+ ctx.globalAlpha=1;ctx.shadowBlur=0;
+}
+
+function drawScene(t){
+ const dt=Math.min(40,t-lastTime||16);lastTime=t;
+ worldTime+=dt;
+ ctx.clearRect(0,0,width,height);
+ drawSky(t);
+ drawBuildings(t);
+ drawBatkenLandmarks(t);
+ drawRoad(t);
 
  const players=state?.players||[];
  const sorted=[...players].sort((a,b)=>b.progress-a.progress);
- const roadY=h*.65,roadH=h*.29;
- const laneH=Math.min(55,(roadH-14)/Math.max(1,players.length));
+ const roadY=height*.65,roadH=height*.30;
+ const laneH=roadH/5;
 
  sorted.forEach((p,i)=>{
-  const y=roadY+12+i*laneH+laneH*.5;
-  const x=48+(w-105)*Math.max(0,Math.min(1,p.progress));
-  drawCar(p,x,y,i+1,t);
+  const flying=["plane","helicopter","rocket"].includes(p.vehicle);
+  let lane;
+  if(flying)lane=i%2;
+  else lane=2+(i%3);
+  const y=flying
+   ?height*.18+lane*height*.13
+   :roadY+(lane-2)*laneH+laneH*.5;
+
+  const x=35+(width-105)*Math.max(0,Math.min(1,p.progress));
+  drawVehicle(p,x,y,i+1,t);
  });
 
- if(!players.length){
-  drawCar({color:"#27d7ff",name:"SCREAM RACE"},110,roadY+roadH*.5,1,t);
- }
+ drawFinishLine();
  drawParticles(dt);
 }
-function loop(t){draw(t);requestAnimationFrame(loop)}
+function loop(t){drawScene(t);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script>
 </body>
