@@ -16,7 +16,7 @@ app.get("/healthz", (req, res) => {
 
 const PORT = process.env.PORT || 3000;
 const ROUND_MS = 80000;
-const MIN_POWER = 0.6;
+const MIN_POWER = 0.4;
 
 const COLORS = [
   "#27d7ff", "#ff4d78", "#a56bff",
