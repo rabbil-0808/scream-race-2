@@ -118,7 +118,7 @@ function startTimer(room) {
       // Ниже 80% машина стоит.
       // От 80% до 100% скорость зависит от силы крика.
       const speed = p.power >= MIN_POWER
-        ? 0.0045 + p.power * 0.0055
+        ? 0.0063 + p.power * 0.0077
         : 0;
 
       p.progress = Math.min(
